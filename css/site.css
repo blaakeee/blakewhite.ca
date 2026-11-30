@@ -258,3 +258,38 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+
+/* ---------- Case study (long-form article) ---------- */
+.article .wrap { display: flex; flex-direction: column; gap: var(--stack-lg); }
+.article-body { max-width: 760px; display: flex; flex-direction: column; gap: var(--stack-md); }
+.article-body h2 { margin-top: var(--stack-md); }
+.article-body p, .article-body li { font-size: var(--t-body); }
+.article-body ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--stack-sm); }
+.article-body ul li { position: relative; padding-left: 28px; }
+.article-body ul li::before { content: "—"; position: absolute; left: 0; color: var(--red); font-family: var(--sans); font-weight: 700; }
+.article-body strong { font-family: var(--sans); font-weight: 700; font-size: 0.92em; letter-spacing: 0.01em; }
+.article-heading { display: flex; align-items: baseline; gap: 16px; }
+.facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 20px 32px;
+  padding: 24px 0; border-top: 1px solid var(--divider); border-bottom: 1px solid var(--divider);
+}
+.facts div { display: flex; flex-direction: column; gap: 6px; }
+.facts dd { margin: 0; font-size: 16px; line-height: 1.45; }
+.facts dt { color: var(--muted); }
+.incident { border-left: 3px solid var(--red); padding: 2px 0 2px 20px; display: flex; flex-direction: column; gap: 8px; }
+.incident .fix { color: var(--muted); }
+.decision { display: flex; flex-direction: column; gap: 6px; }
+.decision .num { color: var(--red); }
+.article-figure { max-width: 560px; }
+.article-end { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding-top: var(--stack-sm); }
+.phone-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 300px)); gap: 32px; padding: 8px 0; }
+.phone-shot { border-radius: 22px; border: 1px solid var(--divider); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); background: #f2efe8; }
+
+/* Print: keep headings with their text and figures/incidents in one piece */
+@media print {
+  .page::before { display: none; }
+  body { background-image: none; }
+  .article-heading, h2, h3 { break-after: avoid; page-break-after: avoid; }
+  .incident, .decision, figure, .facts, li { break-inside: avoid; page-break-inside: avoid; }
+  .site-header .nav { display: none; }
+}
