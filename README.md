@@ -8,6 +8,7 @@ projects.html     Contents · 01
 research.html     Contents · 02
 writing.html      Contents · 03
 learning.html     Contents · 04
+sitekit.html      SiteKit case study (linked from Home and Projects)
 404.html          Not-found page
 css/site.css      All styles; colour/spacing/type tokens at the top match the Figma variables
 fonts/            Archivo, Lora, Marck Script (SIL Open Font License)
@@ -25,7 +26,7 @@ Every push to the repo redeploys the site automatically.
 
 ## Common edits
 
-- **Text:** edit the `.html` file directly. Header and footer are repeated on every page — change all five (plus 404.html) if you change the nav or email.
+- **Text:** edit the `.html` file directly. Header and footer are repeated on every page — change all six (plus 404.html) if you change the nav or email.
 - **Résumé:** replace `assets/Blake-White-Resume.pdf`, keeping the same file name.
 - **Photo:** replace `assets/photo.jpg` (square, black-and-white, ~800×800).
 - **Logo:** replace `assets/logo.webp` when the rook version is ready.
