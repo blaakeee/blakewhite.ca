@@ -100,9 +100,20 @@
         <li><strong>Server and database:</strong> an API on Postgres that sends itemized estimates and invoices by email, plus push notifications.</li>
         <li>About fifty thousand lines of TypeScript across the app, panel, server and shared code.</li>
       </ul>
-      <div class="phone-figs">
-        <figure class="figure"><img class="phone-shot" src="assets/shot-home.webp" width="640" height="1067" alt="SiteKit home screen: Today’s jobs, a schedule-change notice, and buttons for New estimate, Shopping list and Daily inventory" loading="lazy"><figcaption class="caption">Fig. 7 · Today’s jobs: a schedule change from the office, then the three things a crew does most.</figcaption></figure>
-        <figure class="figure"><img class="phone-shot" src="assets/shot-estimate.webp" width="640" height="1215" alt="SiteKit new estimate screen with voice note and photo capture, a line item, HST and the total" loading="lazy"><figcaption class="caption">Fig. 8 · A new estimate: talk or photograph the work, check the lines, send it, and the job opens.</figcaption></figure>
+      <div class="ui-notes">
+        <div class="ui-note">
+          <p><strong>How the screens are designed.</strong> The visual style is close to stock components. The design work is in hierarchy and order, decided by where the app gets used.</p>
+          <ul>
+            <li><strong>Big targets, high contrast.</strong> Every daily action is a full-width card or a large button you can hit in gloves, with text that reads at arm’s length.</li>
+            <li><strong>Talk before you type.</strong> On a new estimate, Voice note and Photo are the two biggest controls and sit above the text field. Typing is the fallback.</li>
+            <li><strong>Drafts look like drafts.</strong> A new estimate is labelled “Draft · not yet a job” until it’s sent. It’s decision 01 made visible: nothing becomes a business fact until a person approves it.</li>
+            <li><strong>Numbers are easy to check.</strong> Prices and totals use a monospaced font so figures line up, and the total is the largest number on the screen.</li>
+          </ul>
+        </div>
+        <div class="phone-figs">
+          <figure class="figure"><img class="phone-shot" src="assets/shot-home.webp" width="640" height="1067" alt="SiteKit home screen: Today’s jobs, a schedule-change notice, and buttons for New estimate, Shopping list and Daily inventory" loading="lazy"><figcaption class="caption">Fig. 7 · Today’s jobs: a schedule change from the office, then the three things a crew does most.</figcaption></figure>
+          <figure class="figure"><img class="phone-shot" src="assets/shot-estimate.webp" width="640" height="1215" alt="SiteKit new estimate screen with voice note and photo capture, a line item, HST and the total" loading="lazy"><figcaption class="caption">Fig. 8 · A new estimate: talk or photograph the work, check the lines, send it, and the job opens.</figcaption></figure>
+        </div>
       </div>
 
       <div class="article-heading"><span class="label label--red">§ 6</span><h2 class="title">What broke</h2></div>
