@@ -268,6 +268,10 @@ h1, h2, h3, p { margin: 0; }
 .facts dt { color: var(--muted); }
 .incident { border-left: 3px solid var(--red); padding: 2px 0 2px 20px; display: flex; flex-direction: column; gap: 8px; }
 .incident .fix { color: var(--muted); }
+.record { display: flex; flex-direction: column; gap: var(--stack-sm); padding-top: var(--stack-md); border-top: 1px solid var(--divider); scroll-margin-top: 24px; }
+.record + .record { margin-top: var(--stack-sm); }
+.record .h3 { margin-top: var(--stack-xs); }
+.article-body p.label { font-size: 12px; }
 .decision { display: flex; flex-direction: column; gap: 6px; }
 .decision .num { color: var(--red); }
 .article-end { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding-top: var(--stack-sm); }

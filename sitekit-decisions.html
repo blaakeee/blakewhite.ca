@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiteKit decision log | Blake White</title>
+<meta name="description" content="Four of the decisions behind SiteKit, rewritten for a public reader: what each one decided, why, and what it costs.">
+<link rel="canonical" href="https://blakewhite.ca/sitekit-decisions.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SiteKit decision log | Blake White">
+<meta property="og:description" content="Four of the decisions behind SiteKit, rewritten for a public reader: what each one decided, why, and what it costs.">
+<meta property="og:url" content="https://blakewhite.ca/sitekit-decisions.html">
+<meta property="og:image" content="https://blakewhite.ca/assets/og-image.png">
+<meta name="theme-color" content="#F7F6F2">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/lora-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="index.html" aria-label="Blake White — home">Blake White</a>
+    <nav class="nav" aria-label="Main">
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="research.html">Research</a>
+      <a href="writing.html">Writing</a>
+      <a href="learning.html">Learning</a>
+      <a href="index.html#about">About</a>
+      <a class="nav-contact" href="mailto:blake@blakewhite.ca">Write to me →</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="section page-intro">
+  <div class="wrap">
+    <div class="intro">
+      <p class="label label--red">Projects · SiteKit · Decision log</p>
+      <h1 class="display">How SiteKit decides</h1>
+      <div class="accent-rule" aria-hidden="true"></div>
+      <p class="lede">Four of the decisions behind SiteKit, rewritten for a public reader: what each one decided, why, and what it costs.</p>
+    </div>
+  </div>
+</section>
+<section class="section article">
+  <div class="wrap">
+    <article class="article-body">
+      <p>Every SiteKit decision is written down with its reasoning, in two logs: product and architecture decisions (ADR) and engineering rules (ENG). The AI coding agents that build SiteKit are told to read the relevant ones before they change anything. These four carry the most weight. The originals go further into file names, database tables and the issues that track each one.</p>
+      <section class="record" id="d01">
+        <div class="article-heading"><span class="label label--red">01</span><h2 class="title">AI drafts; people decide</h2></div>
+        <p class="label label--muted">From the log: ENG-011, AI boundary · Accepted</p>
+        <h3 class="h3">Context</h3>
+        <p>SiteKit uses AI to turn voice notes, photos and drawings into material lists, estimate lines and job summaries. Language models make mistakes. A mistake that lands in payroll or on an invoice costs real money, and “the AI did it” is not an audit trail.</p>
+        <h3 class="h3">Decision</h3>
+        <p><em>AI proposes. People approve.</em> Anything a model produces is saved as a draft. Only a person accepting it turns it into a business record, and the acceptance records who approved it and when. Once accepted, it can’t be edited (see 03).</p>
+        <p>The screens follow from that. They say “AI suggested this, do you accept?”, never “AI created this”. A new estimate is labelled “Draft · not yet a job” until it’s sent.</p>
+        <h3 class="h3">Why</h3>
+        <ul>
+          <li><strong>Safety.</strong> A model’s mistake stays a draft until someone catches it.</li>
+          <li><strong>Clear responsibility.</strong> The AI suggested it, a named person approved it.</li>
+          <li><strong>Trust.</strong> An owner can rely on the numbers because a person stood behind each one.</li>
+        </ul>
+        <h3 class="h3">What it costs</h3>
+        <p>Nothing AI-driven is fully automatic. Every AI feature needs a draft state, a review screen and an approval step, and someone has to take the time to review each draft.</p>
+      </section>
+      <section class="record" id="d02">
+        <div class="article-heading"><span class="label label--red">02</span><h2 class="title">The model reads; code does the maths</h2></div>
+        <p class="label label--muted">From the log: ENG-012, extraction and calculation are separate layers · Accepted</p>
+        <h3 class="h3">Context</h3>
+        <p>The first version of voice-to-estimate asked one prompt to pull out the line items <em>and</em> do the arithmetic and pricing. Chained arithmetic is what language models are worst at. The same recording gave different line items from one run to the next, and prices came back blank because the model had no rate card to price from.</p>
+        <p>A second problem: contractors work in many trades. A calculator per trade would mean a software release every time someone does work nobody planned for.</p>
+        <h3 class="h3">Decision</h3>
+        <p><em>The model only extracts the details. Plain code turns them into lines and prices.</em> The work splits into three layers:</p>
+        <ul>
+          <li><strong>What work exists</strong> (its name, vocabulary and unit) is company data a manager edits, not code.</li>
+          <li><strong>Prices</strong> (rates, coverage, markup) are the company’s own rate card.</li>
+          <li><strong>Formulas</strong> are small, tested pieces of code, written only where the maths is genuinely chained.</li>
+        </ul>
+        <p>The model’s answer has to fit a strict form built from the kind of work, such as “area in square metres, number of coats”. The server checks it again. The model never multiplies and never sets a price.</p>
+        <p>If the work is something the company hasn’t set up, SiteKit falls back to a plain draft for a person to fill in. Once a manager adds the work type and its rates, it gets structured pricing with no developer involved.</p>
+        <h3 class="h3">Why</h3>
+        <ul>
+          <li><strong>The same answer every time.</strong> The same confirmed details always produce the same quote, and every dollar can be explained to a customer.</li>
+          <li><strong>Cheaper corrections.</strong> The contractor checks about five details instead of eight line items, so one misheard word is one fix, not four.</li>
+          <li><strong>New trades without a release.</strong> Adding a type of work is something a business does, not something it waits on.</li>
+          <li><strong>Honest when it doesn’t know.</strong> Unfamiliar work still gets a draft estimate, not a confident wrong one.</li>
+        </ul>
+        <h3 class="h3">What it costs</h3>
+        <p>How well the AI sorts a job depends partly on how each company names and describes its work, so a mis-sorted job is hard to reproduce without that company’s setup. Required descriptions and a confidence cut-off (below it, SiteKit falls back to a plain draft) keep that in check. Tests have to run on fixed sample data, never a real company’s.</p>
+      </section>
+      <section class="record" id="d03">
+        <div class="article-heading"><span class="label label--red">03</span><h2 class="title">Records are never overwritten</h2></div>
+        <p class="label label--muted">From the log: ENG-001, business facts vs projections, and ENG-009, audit and immutability · Accepted</p>
+        <h3 class="h3">Context</h3>
+        <p>SiteKit holds two kinds of data: things that happened, and numbers worked out from them. Construction work carries liability, and payroll records have to be kept for years. When a job loses money, the owner needs to see why, not a number someone typed over.</p>
+        <h3 class="h3">Decision</h3>
+        <p><em>Facts are permanent. Calculated numbers are recalculated, never stored.</em> One question sorts them: if you recalculated this from today’s inputs, would that be a <em>correction</em> or a <em>corruption</em>?</p>
+        <ul>
+          <li>An accepted estimate’s total is a fact. The customer agreed to that number, and rates have moved since. Recalculating it would corrupt it.</li>
+          <li>A job’s margin is a calculation. Recalculating it gives the current truth, so it’s never stored.</li>
+        </ul>
+        <p>Facts are only ever added to. A clock-in at 8:03 stays 8:03. A correction is a new record beside it, with who approved it and why, and anything that adds up hours reads the latest approved correction. The server also checks the figures a phone sends: if an estimate’s total is more than a cent off its own arithmetic, it refuses the estimate rather than quietly fixing it, because the customer saw the phone’s figure.</p>
+        <h3 class="h3">Why</h3>
+        <ul>
+          <li><strong>Every number can be traced.</strong> A wrong margin leads back to the clocks, estimates and corrections behind it.</li>
+          <li><strong>Proof of what happened.</strong> The history is a record a business can stand on.</li>
+          <li><strong>Rule changes are safe.</strong> If the business decides travel time counts, the totals recalculate once and the facts stay as they were.</li>
+          <li><strong>Clean data for later.</strong> Reporting and future AI work start from a table of things that actually happened.</li>
+        </ul>
+        <h3 class="h3">What it costs</h3>
+        <p>There’s no undo: a mistake is fixed with a correction, not erased. The database only grows, so it will need an archiving plan. And every new number added to the app has to answer “fact or calculation?” first.</p>
+      </section>
+      <section class="record" id="d04">
+        <div class="article-heading"><span class="label label--red">04</span><h2 class="title">Every outside service sits behind one door</h2></div>
+        <p class="label label--muted">From the log: ADR-021, transactional email, and ENG-018, push notifications · Accepted</p>
+        <h3 class="h3">Context</h3>
+        <p>SiteKit relies on outside services: an email provider, Google’s push notification service, a map service for job addresses, and OpenAI for transcription and estimate extraction. Any of them can change its price, go down or need replacing. If calls to them are scattered through the code, each of those becomes a hunt.</p>
+        <h3 class="h3">Decision</h3>
+        <p><em>Each outside service has exactly one module in the server that talks to it. Nothing else may.</em></p>
+        <ul>
+          <li><strong>Email.</strong> Every message goes through one function. Two providers are built, and which one runs is a setting. Templates live in the codebase, not in the provider. Every attempt is logged, but message bodies are never stored, because invoices carry customer details. Addresses that bounce or complain are skipped. A failed send is retried once on a network or server error, never when the provider rejects it.</li>
+          <li><strong>Push notifications.</strong> One module sends them, straight to Google with no relay in between. It never throws an error and runs after the save is finished, so a push can’t fail or slow down the thing it’s about. Every push has an in-app notice behind it, so nothing depends on a push arriving.</li>
+          <li><strong>Maps and AI.</strong> The map provider is chosen by a setting, and all AI calls go through one shared helper.</li>
+        </ul>
+        <h3 class="h3">Why</h3>
+        <ul>
+          <li><strong>Contained changes.</strong> Replacing a provider touches one place.</li>
+          <li><strong>One record of every send</strong>, kept the same way for every feature.</li>
+          <li><strong>Failures handled once</strong>, not differently in every screen that sends something.</li>
+        </ul>
+        <h3 class="h3">What it costs</h3>
+        <p>It’s more up-front work than calling a provider wherever it’s needed. And only email is fully swappable today: two providers are built and switching is a setting. Maps has one provider built, and the AI helper is written for OpenAI, so switching either means writing a new adapter. That’s one file, not a rewrite.</p>
+      </section>
+
+      <div class="article-end">
+        <a class="textlink" href="sitekit.html">← Back to the case study</a>
+        <a class="textlink" href="https://github.com/blaakeee/project-workflow" target="_blank" rel="noopener">How the logs are kept: project-workflow →</a>
+      </div>
+    </article>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="sign-off">
+      <p class="lede">End of entries.</p>
+      <p>Say hello: <a href="mailto:blake@blakewhite.ca">blake@blakewhite.ca</a></p>
+    </div>
+    <p class="label label--muted">© 2026 Blake White · Niagara-on-the-Lake, ON</p>
+  </div>
+</footer>
+</div>
+</body>
+</html>

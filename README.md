@@ -9,6 +9,7 @@ research.html     Contents · 02
 writing.html      Contents · 03
 learning.html     Contents · 04
 sitekit.html      SiteKit case study (linked from Home and Projects)
+sitekit-decisions.html  SiteKit decision log: four decisions in full (linked from the case study)
 404.html          Not-found page
 css/site.css      All styles; colour/spacing/type tokens at the top match the Figma variables
 fonts/            Archivo, Lora, Marck Script (SIL Open Font License)
