@@ -131,16 +131,6 @@ h1, h2, h3, p { margin: 0; }
 .btn--secondary:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .actions { display: flex; flex-wrap: wrap; gap: 14px; padding-top: 8px; }
 
-.stamp {
-  display: inline-block;
-  padding: 5px 10px 4px;
-  border: 1.5px solid var(--red);
-  color: var(--red);
-  font-family: var(--sans); font-weight: 600; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.3;
-  transform: rotate(-2deg);
-  white-space: nowrap;
-}
-
 .textlink {
   display: inline-block; align-self: flex-start;
   padding-bottom: 5px;
@@ -300,6 +290,7 @@ h1, h2, h3, p { margin: 0; }
   .case-hero .phone-shot { border-radius: 14px; }
   .case-hero .caption { font-size: 13px; }
 }
+.phone-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
 .phone-shot { border-radius: 22px; border: 1px solid var(--divider); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); background: #f2efe8; }
 
 /* Print: keep headings with their text and figures/incidents in one piece */
