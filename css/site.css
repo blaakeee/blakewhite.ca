@@ -205,7 +205,6 @@ h1, h2, h3, p { margin: 0; }
 }
 .entry { display: flex; flex-direction: column; gap: var(--stack-sm); scroll-margin-top: 24px; }
 .entry-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
-.entry .entry-image { width: 200px; }
 
 .entries-more {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 56px 64px;
@@ -217,8 +216,9 @@ h1, h2, h3, p { margin: 0; }
 /* ---------- Page intro (section pages) ---------- */
 .section.page-intro > .wrap { display: flex; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--stack-lg) var(--stack-xl); }
 .page-intro .intro { max-width: 760px; flex: 1 1 420px; }
-.page-intro .section-icon { width: auto; max-height: 168px; max-width: 176px; }
-@media (max-width: 767px) { .page-intro .section-icon { max-height: 120px; } }
+/* AI-drawn art stays icon-sized: one standard size, matching the home page Contents cards */
+.page-intro .section-icon, .entry .entry-image { width: auto; height: auto; max-height: 84px; max-width: 88px; }
+@media (max-width: 767px) { .page-intro .section-icon { max-height: 64px; } }
 
 /* ---------- About ---------- */
 .about .wrap { display: grid; grid-template-columns: minmax(0, 680px) auto; gap: var(--stack-xl); align-items: center; justify-content: space-between; }
