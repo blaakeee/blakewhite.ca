@@ -273,6 +273,10 @@ h1, h2, h3, p { margin: 0; }
 .record .h3 { margin-top: var(--stack-xs); }
 .article-body p.label { font-size: 12px; }
 .feature { display: flex; flex-direction: column; gap: 6px; }
+/* Desktop screenshot: wider than the text column on large screens, full column width below that */
+.wide-shot { width: 100%; margin-top: var(--stack-sm); }
+.screen-shot { border-radius: 10px; border: 1px solid var(--divider); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); }
+@media (min-width: 1280px) { .wide-shot { width: 1120px; max-width: none; } }
 .decision { display: flex; flex-direction: column; gap: 6px; }
 .decision .num { color: var(--red); }
 .article-end { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding-top: var(--stack-sm); }
