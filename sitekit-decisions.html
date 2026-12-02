@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SiteKit decision log | Blake White</title>
-<meta name="description" content="Four of the decisions behind SiteKit, rewritten for a public reader: what each one decided, why, and what it costs.">
+<meta name="description" content="Five of the decisions behind SiteKit, rewritten for a public reader: what each one decided, why, and what it costs.">
 <link rel="canonical" href="https://blakewhite.ca/sitekit-decisions.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SiteKit decision log | Blake White">
-<meta property="og:description" content="Four of the decisions behind SiteKit, rewritten for a public reader: what each one decided, why, and what it costs.">
+<meta property="og:description" content="Five of the decisions behind SiteKit, rewritten for a public reader: what each one decided, why, and what it costs.">
 <meta property="og:url" content="https://blakewhite.ca/sitekit-decisions.html">
 <meta property="og:image" content="https://blakewhite.ca/assets/og-image.png">
 <meta name="theme-color" content="#F7F6F2">
@@ -40,14 +40,14 @@
       <p class="label label--red">Projects · SiteKit · Decision log</p>
       <h1 class="display">How SiteKit decides</h1>
       <div class="accent-rule" aria-hidden="true"></div>
-      <p class="lede">Four of the decisions behind SiteKit, rewritten for a public reader: what each one decided, why, and what it costs.</p>
+      <p class="lede">Five of the decisions behind SiteKit, rewritten for a public reader: what each one decided, why, and what it costs.</p>
     </div>
   </div>
 </section>
 <section class="section article">
   <div class="wrap">
     <article class="article-body">
-      <p>Every SiteKit decision is written down with its reasoning, in two logs: product and architecture decisions (ADR) and engineering rules (ENG). The AI coding agents that build SiteKit are told to read the relevant ones before they change anything. These four carry the most weight. The originals go further into file names, database tables and the issues that track each one.</p>
+      <p>Every SiteKit decision is written down with its reasoning, in two logs: product and architecture decisions (ADR) and engineering rules (ENG). The AI coding agents that build SiteKit are told to read the relevant ones before they change anything. These five carry the most weight. The originals go further into file names, database tables and the issues that track each one.</p>
       <section class="record" id="d01">
         <div class="article-heading"><span class="label label--red">01</span><h2 class="title">AI drafts; people decide</h2></div>
         <p class="label label--muted">From the log: ENG-011, AI boundary · Accepted</p>
@@ -66,7 +66,7 @@
         <p>Nothing AI-driven is fully automatic. Every AI feature needs a draft state, a review screen and an approval step, and someone has to take the time to review each draft.</p>
       </section>
       <section class="record" id="d02">
-        <div class="article-heading"><span class="label label--red">02</span><h2 class="title">The model reads; code does the maths</h2></div>
+        <div class="article-heading"><span class="label label--red">02</span><h2 class="title">The model reads; code does the math</h2></div>
         <p class="label label--muted">From the log: ENG-012, extraction and calculation are separate layers · Accepted</p>
         <h3 class="h3">Context</h3>
         <p>The first version of voice-to-estimate asked one prompt to pull out the line items <em>and</em> do the arithmetic and pricing. Chained arithmetic is what language models are worst at. The same recording gave different line items from one run to the next, and prices came back blank because the model had no rate card to price from.</p>
@@ -134,6 +134,34 @@
         <p>It’s more up-front work than calling a provider wherever it’s needed. And only email is fully swappable today: two providers are built and switching is a setting. Maps has one provider built, and the AI helper is written for OpenAI, so switching either means writing a new adapter. That’s one file, not a rewrite.</p>
       </section>
 
+      <section class="record" id="d05">
+        <div class="article-heading"><span class="label label--red">05</span><h2 class="title">Field work saves without signal</h2></div>
+        <p class="label label--muted">From the log: ENG-005, offline-first sync, and ENG-016, field writes queue · Accepted</p>
+        <h3 class="h3">Context</h3>
+        <p>Crews work in basements, new subdivisions and rural sites with weak or no signal. In early versions most actions went straight to the server, so an estimate typed in a driveway or a photo taken in a basement simply failed. Lost field work means unpaid hours or a photo nobody can go back and retake.</p>
+        <h3 class="h3">Decision</h3>
+        <p><em>Work done on site saves to the phone first and sends when signal returns. Work that plans or sets up jobs needs signal, and says so.</em></p>
+        <ul>
+          <li><strong>Saves without signal:</strong> clocking in and out, estimates and quote edits, photos and voice notes, flagged issues, close-out, notes to a colleague and supply runs.</li>
+          <li><strong>Needs signal:</strong> accepting and scheduling a job, choosing its crew and equipment, and company settings.</li>
+        </ul>
+        <p>Everything saved for later follows the same four rules:</p>
+        <ul>
+          <li><strong>Only a lost connection waits.</strong> If the server answers and refuses, the person sees why right away.</li>
+          <li><strong>Sending twice is harmless.</strong> Each record carries its own ID from the phone, so a resend can’t create a duplicate.</li>
+          <li><strong>The phone’s time is the record.</strong> A clock-in at 7:00 with no signal stays 7:00, even if it reaches the server at 3:00.</li>
+          <li><strong>Unsent work stays visible.</strong> It shows where it belongs, marked “Not sent”, so it never looks lost and is never mistaken for something the office already has. A worker who clocked in with no signal still sees themselves on the clock, so they don’t clock in twice.</li>
+        </ul>
+        <p>Screens also show the last copy they loaded before asking the server, so the app opens with something on screen even with no signal at all.</p>
+        <h3 class="h3">Why</h3>
+        <ul>
+          <li><strong>Field work is a record of what already happened</strong> (see 03), so there’s no reason to refuse it, and losing it costs money.</li>
+          <li><strong>Planning is different.</strong> It’s done at a desk, it coordinates several people and it has to pass checks on the server. Saved for later, a refusal could arrive days after the person moved on, leaving a job in a state the server never agreed to.</li>
+          <li><strong>The alternatives fail.</strong> Online-only doesn’t work on site, and “just try again” creates duplicate clock-ins and photos, which means an accounting mess.</li>
+        </ul>
+        <h3 class="h3">What it costs</h3>
+        <p>Each offline action is more work to build: the server has to treat a repeat as a no-op, and the screen has to show the unsent version. The phone can show slightly old data until it syncs. And when the server does refuse something sent later, the person finds out from a failed item in the sync banner, not while they’re standing there.</p>
+      </section>
       <div class="article-end">
         <a class="textlink" href="sitekit.html">← Back to the case study</a>
         <a class="textlink" href="https://github.com/blaakeee/project-workflow" target="_blank" rel="noopener">How the logs are kept: project-workflow →</a>

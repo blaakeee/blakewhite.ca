@@ -272,6 +272,7 @@ h1, h2, h3, p { margin: 0; }
 .record + .record { margin-top: var(--stack-sm); }
 .record .h3 { margin-top: var(--stack-xs); }
 .article-body p.label { font-size: 12px; }
+.feature { display: flex; flex-direction: column; gap: 6px; }
 .decision { display: flex; flex-direction: column; gap: 6px; }
 .decision .num { color: var(--red); }
 .article-end { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding-top: var(--stack-sm); }

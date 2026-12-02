@@ -83,7 +83,7 @@
       </ul>
 
       <div class="article-heading"><span class="label label--red">§ 4</span><h2 class="title">How it was built, and the decisions that matter</h2></div>
-      <p>I built SiteKit by directing AI coding agents, Claude Code and Codex. My job was the product and the architecture: deciding what the system must never do, writing that down, and setting up the checks that hold the agents to it. Nearly fifty product and architecture decisions and twenty-one engineering rules are recorded, each with its reasoning. Four carry the most weight:</p>
+      <p>I built SiteKit by directing AI coding agents, Claude Code and Codex. My job was the product and the architecture: deciding what the system must never do, writing that down, and setting up the checks that hold the agents to it. Nearly fifty product and architecture decisions and twenty-one engineering rules are recorded, each with its reasoning. Five carry the most weight:</p>
       <div class="decision">
         <div class="entry-title-row"><span class="label num">01</span><h3 class="h3">AI drafts; people decide</h3></div>
         <p>A voice note parsed by AI is a draft until a supervisor approves it. AI output never becomes a business fact on its own, which is also why an owner can trust the numbers.</p>
@@ -100,17 +100,32 @@
         <div class="entry-title-row"><span class="label num">04</span><h3 class="h3">Every outside service sits behind one door</h3></div>
         <p>Email, push notifications, maps and AI each go through a single module. For email, switching providers is already a setting; for the rest, it’s one file, not a rewrite.</p>
       </div>
+      <div class="decision">
+        <div class="entry-title-row"><span class="label num">05</span><h3 class="h3">Field work saves without signal</h3></div>
+        <p>A clock-in, an estimate or a photo saves to the phone first and sends when signal returns, marked “Not sent” until it does. A resend can’t create a duplicate, and the time on the phone is the time recorded. Planning and setup need signal, and say so.</p>
+      </div>
 
-      <a class="textlink" href="sitekit-decisions.html">Read the four decisions in full →</a>
+      <a class="textlink" href="sitekit-decisions.html">Read the five decisions in full →</a>
 
       <div class="article-heading"><span class="label label--red">§ 5</span><h2 class="title">What shipped</h2></div>
-      <p>SiteKit is pre-launch. What exists today:</p>
-      <ul>
-        <li><strong>Android app</strong> (standalone release build): clock in and out, voice capture with review, photos by job phase, estimates, a start-of-job readiness check, supplies, the crew’s view of the job scope, and blueprint markup.</li>
-        <li><strong>Manager web panel:</strong> scheduling, crews and teams, estimates and invoicing.</li>
-        <li><strong>Server and database:</strong> an API on Postgres that sends itemized estimates and invoices by email, plus push notifications.</li>
-        <li>About fifty thousand lines of TypeScript across the app, panel, server and shared code.</li>
-      </ul>
+      <p>SiteKit is pre-launch: an Android release build, a manager web panel and the server behind them, about fifty thousand lines of TypeScript. Four features do most of the work.</p>
+      <div class="feature">
+        <h3 class="h3">Voice-to-estimate</h3>
+        <p>A contractor describes the job out loud and adds photos. The server transcribes the recording, sorts it into a type of work and pulls out the measurements (“two coats, about forty square metres”), and the contractor checks those few numbers. Code turns them into priced lines from the company’s own rates, on the phone. The contractor reviews the lines and sends an itemized estimate to the customer by email, and the job opens. Revising a sent quote keeps the original.</p>
+      </div>
+      <div class="feature">
+        <h3 class="h3">Blueprint reader</h3>
+        <p>It started with a concrete contractor who quotes foundations from ordinary house plans. The estimator uploads a PDF or photographs a paper plan, sets the scale and marks the footings, walls, slabs and piers. Code measures what was marked and works out the concrete in cubic metres, one line per element, straight onto the estimate. The crew then sees the marked-up drawings on the job, without prices, and they stay on the phone for use without signal. Having the AI read dimensions off the drawing is built but switched off until it’s been scored on a range of real plans, and the PDF and photo paths are waiting on testing on a phone.</p>
+      </div>
+      <div class="feature">
+        <h3 class="h3">Time tracking</h3>
+        <p>Crews clock in and out per job, with or without signal, and the time on the phone when they tapped is the time recorded. Location is captured, and a clock-in far from the site is quietly flagged for a manager to review rather than refused, because a worker who can’t clock in stops using the app. Switching jobs closes the previous clock. A supervisor can clock out a crew member whose phone died. Workers ask for corrections, a manager approves or declines them, and the original times are kept. Clocked hours feed each job’s labour cost. Payroll periods and sign-off aren’t built yet.</p>
+      </div>
+      <div class="feature">
+        <h3 class="h3">Manager panel</h3>
+        <p>The desk-side half, on the web, for owners and managers, using the same server and the same permission rules as the app. It covers employees, roles and pay rates; teams and the schedule crews see on their phones; approving time corrections; the trade catalog voice estimates are priced from; billing details and invoices, emailed or printed; and labour cost per job, priced at each person’s pay rate.</p>
+      </div>
+      <p>Also in the app: photos by job phase, flagged issues, notes to a colleague, supply runs and a shopping list, the crew’s view of the job scope, job mobilization and close-out, and push notifications for urgent changes.</p>
 
 
       <div class="article-heading"><span class="label label--red">§ 6</span><h2 class="title">What broke</h2></div>
