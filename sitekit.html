@@ -57,7 +57,7 @@
     </div>
   </div>
 </section>
-<section class="section article">
+<section class="section article article--toc">
   <div class="wrap">
     <dl class="facts">
       <div><dt class="label">Role</dt><dd>Solo: product, design and architecture, built with AI coding agents</dd></div>
@@ -66,15 +66,15 @@
       <div><dt class="label">Stack</dt><dd>React Native (Expo) · Node/Express · Postgres · Whisper + GPT-4o-mini</dd></div>
     </dl>
     <article class="article-body">
-      <div class="article-heading"><span class="label label--red">§ 1</span><h2 class="title">The problem</h2></div>
+      <div class="article-heading" id="problem"><span class="label label--red">§ 1</span><h2 class="title">The problem</h2></div>
       <p>Small trade contractors (painters, carpenters, siding, fencing, concrete) mostly quote from memory. Hours go on paper timesheets or into a group chat, the estimate lives in a spreadsheet, and nobody lines the two up afterwards. When a job loses money, the business rarely finds out why.</p>
       <p>SiteKit starts from one idea: <em>time is the input to profitability.</em> If a crew’s real hours are captured cleanly against the estimate, every finished job makes the next quote a little more accurate. A competitor can copy features. They can’t copy years of a company’s own job history.</p>
 
-      <div class="article-heading"><span class="label label--red">§ 2</span><h2 class="title">Discovery</h2></div>
+      <div class="article-heading" id="discovery"><span class="label label--red">§ 2</span><h2 class="title">Discovery</h2></div>
       <p>Before building screens, I worked a season on job sites alongside contractors. Most of the business ran on habits nobody had written down: who calls the supplier, when the boss hears a job is running long, how “about two days” turns into a price. I turned those habits into requirements and data models first.</p>
       <p>The most useful signal was a small one. When I walked a working contractor through an early version, the one thing he asked for was a way to measure from a drawing. So the blueprint reader moved from “someday” into version one: photograph a plan, mark it up, and get measurements to check before they become estimate lines.</p>
 
-      <div class="article-heading"><span class="label label--red">§ 3</span><h2 class="title">Constraints that shaped everything</h2></div>
+      <div class="article-heading" id="constraints"><span class="label label--red">§ 3</span><h2 class="title">Constraints that shaped everything</h2></div>
       <ul>
         <li><strong>Hands are busy.</strong> On a ladder, in gloves, nobody types. Voice comes first: talk, and the app turns it into job notes or estimate lines.</li>
         <li><strong>Signal isn’t guaranteed.</strong> Basements and rural sites drop out. Anything recorded in the field (clock-ins, photos, notes, voice) saves on the phone and syncs when the signal comes back.</li>
@@ -82,7 +82,7 @@
         <li><strong>Crews have to trust it.</strong> Location is checked once per clock-in, measured against the job site, and only flagged to managers when it’s far off. SiteKit checks where the work is, not where the worker is.</li>
       </ul>
 
-      <div class="article-heading"><span class="label label--red">§ 4</span><h2 class="title">How it was built, and the decisions that matter</h2></div>
+      <div class="article-heading" id="how-it-was-built"><span class="label label--red">§ 4</span><h2 class="title">How it was built, and the decisions that matter</h2></div>
       <p>I built SiteKit by directing AI coding agents, Claude Code and Codex. My job was the product and the architecture: deciding what the system must never do, writing that down, and setting up the checks that hold the agents to it. Nearly fifty product and architecture decisions and twenty-one engineering rules are recorded, each with its reasoning. Five carry the most weight:</p>
       <div class="decision">
         <div class="entry-title-row"><span class="label num">01</span><h3 class="h3">AI drafts; people decide</h3></div>
@@ -107,7 +107,7 @@
 
       <a class="textlink" href="sitekit-decisions.html">Read the five decisions in full →</a>
 
-      <div class="article-heading"><span class="label label--red">§ 5</span><h2 class="title">What shipped</h2></div>
+      <div class="article-heading" id="what-shipped"><span class="label label--red">§ 5</span><h2 class="title">What shipped</h2></div>
       <p>SiteKit is pre-launch: an Android release build, a manager web panel and the server behind them, about fifty thousand lines of TypeScript. Four features do most of the work.</p>
       <div class="feature">
         <h3 class="h3">Voice-to-estimate</h3>
@@ -138,7 +138,7 @@
       <p>Also in the app: photos by job phase, flagged issues, notes to a colleague, supply runs and a shopping list, the crew’s view of the job scope, job mobilization and close-out, and push notifications for urgent changes.</p>
 
 
-      <div class="article-heading"><span class="label label--red">§ 6</span><h2 class="title">What broke</h2></div>
+      <div class="article-heading" id="what-broke"><span class="label label--red">§ 6</span><h2 class="title">What broke</h2></div>
       <p>Three failures taught me more than anything that went right.</p>
       <div class="incident">
         <p><strong>A week of downtime nobody saw.</strong> A background check ran once a minute and kept the serverless Postgres database awake around the clock. The plan’s compute ran out, the database locked up, and the API was down for over a week. I didn’t notice for four days, because the hosting dashboard kept saying “running”.</p>
@@ -153,7 +153,7 @@
         <p class="fix"><strong>Fix:</strong> regenerate before every release, and treat “nothing errored” as unproven, not as working.</p>
       </div>
 
-      <div class="article-heading"><span class="label label--red">§ 7</span><h2 class="title">Lessons I’d bring to any team</h2></div>
+      <div class="article-heading" id="lessons"><span class="label label--red">§ 7</span><h2 class="title">Lessons I’d bring to any team</h2></div>
       <ul>
         <li><strong>“Running” is not “working”.</strong> Watch what users actually hit, from outside the server.</li>
         <li><strong>Know exactly which build is running where.</strong> Everything deployed reports its version, and checking that is step one of debugging.</li>
@@ -163,7 +163,7 @@
       <p>I packaged these lessons into <strong>project-workflow</strong>, an open-source Claude Code plugin that sets a new repo up the way SiteKit ended up: one verify gate, merge only on green, and guardrails both Claude Code and Codex have to obey.</p>
       <a class="textlink" href="https://github.com/blaakeee/project-workflow" target="_blank" rel="noopener">See project-workflow on GitHub →</a>
 
-      <div class="article-heading"><span class="label label--red">§ 8</span><h2 class="title">What’s next</h2></div>
+      <div class="article-heading" id="whats-next"><span class="label label--red">§ 8</span><h2 class="title">What’s next</h2></div>
       <ul>
         <li><strong>Real crews on real jobs.</strong> Put SiteKit on site with a few local crews, then measure the one thing it was built for: whether quotes get more accurate as the hours come in.</li>
         <li><strong>Quotes that learn.</strong> With enough history, SiteKit suggests hours for a new quote from the company’s own past jobs. The person quoting still makes the call.</li>
@@ -175,6 +175,19 @@
         <a class="btn btn--secondary" href="projects.html">Back to Projects →</a>
       </div>
     </article>
+    <nav class="toc" aria-label="On this page">
+      <p class="toc-label">On this page</p>
+      <ol>
+        <li><a href="#problem"><span class="toc-num">1</span>The problem</a></li>
+        <li><a href="#discovery"><span class="toc-num">2</span>Discovery</a></li>
+        <li><a href="#constraints"><span class="toc-num">3</span>Constraints</a></li>
+        <li><a href="#how-it-was-built"><span class="toc-num">4</span>How it was built</a></li>
+        <li><a href="#what-shipped"><span class="toc-num">5</span>What shipped</a></li>
+        <li><a href="#what-broke"><span class="toc-num">6</span>What broke</a></li>
+        <li><a href="#lessons"><span class="toc-num">7</span>Lessons</a></li>
+        <li><a href="#whats-next"><span class="toc-num">8</span>What’s next</a></li>
+      </ol>
+    </nav>
   </div>
 </section>
 </main>
@@ -188,5 +201,6 @@
   </div>
 </footer>
 </div>
+<script src="js/toc.js" defer></script>
 </body>
 </html>

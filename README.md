@@ -12,6 +12,7 @@ sitekit.html      SiteKit case study (linked from Home and Projects)
 sitekit-decisions.html  SiteKit decision log: four decisions in full (linked from the case study)
 404.html          Not-found page
 css/site.css      All styles; colour/spacing/type tokens at the top match the Figma variables
+js/toc.js         Highlights the "On this page" list on the two SiteKit pages (the list works without it)
 fonts/            Archivo, Lora, Marck Script (SIL Open Font License)
 assets/           Images, favicon, social preview image, résumé PDF
 ```
