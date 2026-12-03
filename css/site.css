@@ -174,6 +174,9 @@ h1, h2, h3, p { margin: 0; }
 .hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 680px); gap: var(--stack-xl); align-items: center; }
 .figure { display: flex; flex-direction: column; gap: 10px; margin: 0; }
 .intro { display: flex; flex-direction: column; gap: var(--stack-md); }
+/* A page whose header runs straight into its article: no divider, one normal gap */
+.page-intro--tight { padding-bottom: var(--stack-lg); }
+.page-intro--tight + .section.article { border-top: 0; padding-top: 0; }
 .margin-note { position: absolute; top: -50px; right: var(--gutter); transform: rotate(-3deg); }
 @media (max-width: 1023px) {
   .hero .wrap { grid-template-columns: 1fr; }
@@ -268,7 +271,6 @@ h1, h2, h3, p { margin: 0; }
 .incident { border-left: 3px solid var(--red); padding: 2px 0 2px 20px; display: flex; flex-direction: column; gap: 8px; }
 .incident .fix { color: var(--muted); }
 .record { display: flex; flex-direction: column; gap: var(--stack-sm); padding-top: var(--stack-md); border-top: 1px solid var(--divider); scroll-margin-top: 24px; }
-.record + .record { margin-top: var(--stack-sm); }
 .record .h3 { margin-top: var(--stack-xs); }
 .article-body p.label { font-size: 12px; }
 .feature { display: flex; flex-direction: column; gap: 6px; }
