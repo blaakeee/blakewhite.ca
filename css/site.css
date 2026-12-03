@@ -24,10 +24,10 @@
 
   /* Spacing — BW / Layout · Desktop */
   --gutter: 64px;
-  --section-y: 80px;
+  --section-y: 52px;
   --header-y: 24px;
-  --stack-xl: 64px;
-  --stack-lg: 40px;
+  --stack-xl: 48px;
+  --stack-lg: 32px;
   --stack-md: 24px;
   --stack-sm: 14px;
   --stack-xs: 8px;
@@ -51,10 +51,10 @@
 @media (max-width: 767px) {
   :root {
     --gutter: 20px;
-    --section-y: 48px;
+    --section-y: 36px;
     --header-y: 16px;
-    --stack-xl: 32px;
-    --stack-lg: 28px;
+    --stack-xl: 28px;
+    --stack-lg: 24px;
     --stack-md: 20px;
     --stack-sm: 12px;
     --t-display: 38px;
@@ -193,6 +193,11 @@ h1, h2, h3, p { margin: 0; }
 }
 .card-icon { width: 96px; height: 88px; display: flex; align-items: flex-end; }
 .card-icon img { max-width: 88px; max-height: 84px; width: auto; height: auto; }
+@media (max-width: 767px) {
+  .contents-grid { grid-template-columns: 1fr 1fr; gap: 20px 20px; }
+  .card-icon { width: 64px; height: 60px; }
+  .card-icon img { max-width: 60px; max-height: 56px; }
+}
 .card-title { display: flex; align-items: center; gap: var(--stack-xs); }
 .card .num { color: var(--red); }
 .card p { color: var(--muted); }
