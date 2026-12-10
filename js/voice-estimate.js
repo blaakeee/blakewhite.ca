@@ -37,13 +37,14 @@
     ['Install wall panels', 17.2],
     ['Install trim', 12.3]
   ];
-  // [name, quantity shown, line price] — prices are sample rates for the illustration
+  // [name, quantity shown, line price]. Quantities are from a real SiteKit estimate.
+  // Prices are sample rates, checked against Ontario retail and rental prices (Dec 2026).
   const MATS = [
-    ['6x6x20 treated posts', '×13', 13 * 95],
+    ['6x6x20 treated posts', '×13', 13 * 200],
     ['Concrete for post holes', '×13', 13 * 36],
-    ['Roof trusses', '×12', 12 * 310],
-    ['2x6x12 girts & purlins', '×55', 55 * 14.5],
-    ['29ga steel panel (incl. waste)', '1424 sq ft', 1424 * 2.1],
+    ['Roof trusses', '×12', 12 * 300],
+    ['2x6x12 girts & purlins', '×55', 55 * 15.5],
+    ['29ga steel panel (incl. waste)', '1424 sq ft', 1424 * 2.5],
     ['Screws & washers', '1424 sq ft', 1424 * 0.12],
     ['Synthetic underlayment', '382 sq ft', 382 * 0.35],
     ['Ridge cap', '47 linear ft', 47 * 6.5],
@@ -52,11 +53,11 @@
     ['Corner trim', '52 linear ft', 52 * 5.5],
     ['Base / J-channel trim', '100 linear ft', 100 * 3.75],
     ['Closure strip & butyl tape', '141 linear ft', 141 * 1.6],
-    ['Telehandler rental', '2 day', 2 * 475],
+    ['Telehandler rental', '2 day', 2 * 650],
     ['Mobilization', '1 job', 350]
   ];
   const HAND = [
-    ['Overhead door 12x12', '×2', 2 * 2850],
+    ['Overhead door 12x12', '×2', 2 * 3400],
     ['Walk door', '×2', 2 * 650],
     ['Window', '×3', 3 * 420]
   ];
