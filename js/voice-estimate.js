@@ -1,5 +1,6 @@
 /* Voice note → estimate animation (SiteKit case study, Fig. 9).
    Markup lives in sitekit.html (.vte); styles in css/site.css under "Voice-to-estimate animation".
+   The model reads the measurements out of the note; code works out labour and materials.
    Loops while on screen, pauses when scrolled away or the tab is hidden,
    and shows the finished estimate without motion for prefers-reduced-motion. */
 (() => {
@@ -8,31 +9,62 @@
   const $ = s => root.querySelector(s);
 
   // ---------- Content ----------
-  const NOTE_SECONDS = 17;
+  const NOTE_SECONDS = 16;
   const TRANSCRIPT = [
-    ['Okay, Henderson job on Queen Street. Front of the house needs about '],
-    ['120 feet of trim', 'trim'],
-    [' done, '],
-    ['two coats', 'trim'],
-    ['. Two of the '],
-    ['window sills are rotted out', 'sills'],
-    [", so we'll replace those, then "],
-    ['prime and paint them', 'prime'],
-    [' too.']
+    ['Pole barn for the Mitchells out on Line 3. '],
+    ['44 by 24', 'size'],
+    [', '],
+    ['12-foot walls', 'walls'],
+    [', '],
+    ['4/12 pitch', 'pitch'],
+    ['. '],
+    ['Steel roof and walls', 'steel'],
+    [', '],
+    ['trusses every 4 feet', 'truss'],
+    [". I'll add the doors and windows after."]
   ];
-  // Labour comes from what was said; materials are worked out by code from those lines.
-  const ITEMS = [
-    { k: 'trim',  chip: '120 ft · trim · 2 coats', name: 'Exterior trim, 2 coats',  sub: '6 hr × $85.00', v: 510 },
-    { k: 'sills', chip: '2 sills · replace',       name: 'Replace window sills',    sub: '4 hr × $85.00', v: 340 },
-    { k: 'prime', chip: '2 sills · prime + paint', name: 'Prime & paint new sills', sub: '1 hr × $85.00', v: 85 },
-    { mat: true, name: 'Exterior paint',  sub: '1 gal × $68.00', v: 68 },
-    { mat: true, name: 'Exterior primer', sub: '1 qt × $24.00',  v: 24 },
-    { mat: true, name: 'Sill stock, 2x8', sub: '2 × $38.00',     v: 76 }
+  const SPECS = [
+    { k: 'size',  label: '44 × 24 ft' },
+    { k: 'walls', label: '12 ft walls' },
+    { k: 'pitch', label: '4/12 pitch' },
+    { k: 'steel', label: 'Steel roof + walls' },
+    { k: 'truss', label: 'Trusses 4 ft o.c.' }
+  ];
+  const RATE = 85;
+  const LABOUR = [
+    ['Set posts, trusses & girts', 12.5],
+    ['Install roof panels', 5],
+    ['Install wall panels', 17.2],
+    ['Install trim', 12.3]
+  ];
+  // [name, quantity shown, line price] — prices are sample rates for the illustration
+  const MATS = [
+    ['6x6x20 treated posts', '×13', 13 * 95],
+    ['Concrete for post holes', '×13', 13 * 36],
+    ['Roof trusses', '×12', 12 * 310],
+    ['2x6x12 girts & purlins', '×55', 55 * 14.5],
+    ['29ga steel panel (incl. waste)', '1424 sq ft', 1424 * 2.1],
+    ['Screws & washers', '1424 sq ft', 1424 * 0.12],
+    ['Synthetic underlayment', '382 sq ft', 382 * 0.35],
+    ['Ridge cap', '47 linear ft', 47 * 6.5],
+    ['Eave / drip edge', '94 linear ft', 94 * 3.25],
+    ['Gable / rake trim', '15 linear ft', 15 * 5.5],
+    ['Corner trim', '52 linear ft', 52 * 5.5],
+    ['Base / J-channel trim', '100 linear ft', 100 * 3.75],
+    ['Closure strip & butyl tape', '141 linear ft', 141 * 1.6],
+    ['Telehandler rental', '2 day', 2 * 475],
+    ['Mobilization', '1 job', 350]
+  ];
+  const HAND = [
+    ['Overhead door 12x12', '×2', 2 * 2850],
+    ['Walk door', '×2', 2 * 650],
+    ['Window', '×3', 3 * 420]
   ];
   const TAX = 0.13;
 
   // ---------- Build ----------
   const money = n => n.toLocaleString('en-CA', { style: 'currency', currency: 'CAD' });
+  const round2 = n => Math.round(n * 100) / 100;
 
   const text = $('.vte-text');
   const words = [];
@@ -56,33 +88,42 @@
   }
   const bars = [...wave.children];
 
-  const rowsEl = $('.vte-rows');
-  const group = label => {
-    const g = document.createElement('div'); g.className = 'vte-group vte-kicker'; g.innerHTML = label; rowsEl.appendChild(g);
-  };
-  group('Labour');
-  for (const it of ITEMS) {
-    if (it.mat && !ITEMS.matStarted) { ITEMS.matStarted = true; group('Materials <span class="vte-tag">Auto-added</span>'); }
-    const row = document.createElement('div');
-    row.className = 'vte-row' + (it.mat ? ' vte-row--mat' : '');
-    row.innerHTML =
-      '<div class="vte-skel"></div>' +
-      `<div class="vte-row-main"><div class="vte-row-name">${it.name}</div><div class="vte-row-sub">${it.sub}</div></div>` +
-      `<div class="vte-row-amt">${money(0)}</div>`;
-    rowsEl.appendChild(row);
-    it.row = row; it.amt = row.querySelector('.vte-row-amt');
+  const specsEl = $('.vte-specs');
+  for (const sp of SPECS) {
+    const slot = document.createElement('span');
+    slot.className = 'vte-slot';
+    slot.innerHTML = `<span>${sp.label}</span>`;
+    specsEl.appendChild(slot);
+    sp.slot = slot;
   }
 
+  const line = (host, name, qty, cls) => {
+    const row = document.createElement('div');
+    row.className = 'vte-line ' + (cls || '');
+    row.innerHTML = `<span class="vte-skel"></span><span class="vte-line-name">${name}</span><span class="vte-line-qty">${qty}</span>`;
+    host.appendChild(row);
+    return row;
+  };
+  const labourEl = $('.vte-labour-rows'), matsEl = $('.vte-mat-rows'), handEl = $('.vte-hand-rows');
+  const labourRows = LABOUR.map(([n, h]) => line(labourEl, n, `${h} hr`));
+  const matRows = MATS.map(([n, q]) => line(matsEl, n, q, 'vte-line--sm'));
+  const handRows = HAND.map(([n, q]) => line(handEl, n, q, 'vte-line--sm'));
+
+  const hours = LABOUR.reduce((s, [, h]) => s + h, 0);
+  const labourCost = round2(hours * RATE);
+  const allMat = round2([...MATS, ...HAND].reduce((s, m) => s + m[2], 0));
+  const subtotal = round2(labourCost + allMat);
+  const tax = round2(subtotal * TAX);
+  const total = round2(subtotal + tax);
+  $('.vte-labour-sub').textContent = `${hours.toFixed(0)} hr × ${money(RATE)}`;
+
   const dot = $('.vte-dot'), statusText = $('.vte-status-text'), timeEl = $('.vte-time');
-  const subEl = $('.vte-sub'), taxEl = $('.vte-tax'), totalEl = $('.vte-total');
-  const subtotal = ITEMS.reduce((s, i) => s + i.v, 0);
-  const tax = Math.round(subtotal * TAX * 100) / 100;
-  const total = subtotal + tax;
+  const labEl = $('.vte-lab'), matEl = $('.vte-mat'), subEl = $('.vte-sub'), taxEl = $('.vte-tax'), totalEl = $('.vte-total');
 
   // ---------- Helpers ----------
   let visible = false;
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: 0.25 }).observe(root);
+    new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: 0.2 }).observe(root);
   } else {
     visible = true;
   }
@@ -95,7 +136,7 @@
     requestAnimationFrame(f);
   });
   const ease = p => 1 - Math.pow(1 - p, 3);
-  const countTo = (el, v, ms = 700) => tween(ms, p => { el.textContent = money(v * ease(p)); });
+  const countTo = (el, from, to, ms = 700) => tween(ms, p => { el.textContent = money(from + (to - from) * ease(p)); });
   const setStatus = (cls, label) => { dot.className = 'vte-dot ' + cls; statusText.textContent = label; };
   const fmtTime = s => '0:' + String(s).padStart(2, '0');
 
@@ -104,27 +145,29 @@
     const chip = document.createElement('div');
     chip.className = 'vte-chip'; chip.textContent = label;
     root.appendChild(chip);
-    const h = chip.offsetHeight;
+    const w = chip.offsetWidth, h = chip.offsetHeight;
     const x0 = a.left - c.left, y0 = a.top - c.top + a.height / 2 - h / 2;
     chip.style.left = x0 + 'px'; chip.style.top = y0 + 'px';
-    const dx = (b.left - c.left + 6) - x0;
+    const dx = (b.left - c.left + b.width / 2 - w / 2) - x0;
     const dy = (b.top - c.top + b.height / 2 - h / 2) - y0;
     const anim = chip.animate([
       { transform: 'translate(0,0) scale(.85)', opacity: 0 },
-      { transform: 'translate(0,-8px) scale(1)', opacity: 1, offset: .18, easing: 'cubic-bezier(.55,0,.25,1)' },
-      { transform: `translate(${dx}px,${dy}px) scale(1)`, opacity: 1, offset: .82 },
-      { transform: `translate(${dx}px,${dy}px) scale(.95)`, opacity: 0 }
-    ], { duration: 1100, fill: 'forwards' });
+      { transform: 'translate(0,-8px) scale(1)', opacity: 1, offset: .2, easing: 'cubic-bezier(.55,0,.25,1)' },
+      { transform: `translate(${dx}px,${dy}px) scale(1)`, opacity: 1, offset: .85 },
+      { transform: `translate(${dx}px,${dy}px) scale(1)`, opacity: 0 }
+    ], { duration: 950, fill: 'forwards' });
     return anim.finished.then(() => chip.remove());
   }
 
+  const allRows = [...labourRows, ...matRows, ...handRows];
   function reset() {
-    root.classList.remove('vte-playing', 'vte-done');
+    root.classList.remove('vte-playing', 'vte-done', 'vte-checked');
     words.forEach(w => w.classList.remove('vte-in'));
     root.querySelectorAll('.vte-k').forEach(k => k.classList.remove('vte-hl'));
     bars.forEach(b => b.classList.remove('vte-on'));
-    ITEMS.forEach(i => { i.row.classList.remove('vte-filled'); i.amt.textContent = money(0); });
-    subEl.textContent = taxEl.textContent = totalEl.textContent = '—';
+    SPECS.forEach(s => s.slot.classList.remove('vte-filled'));
+    allRows.forEach(r => r.classList.remove('vte-filled', 'vte-still'));
+    labEl.textContent = matEl.textContent = subEl.textContent = taxEl.textContent = totalEl.textContent = '—';
     timeEl.textContent = fmtTime(0);
     setStatus('', 'Voice note');
   }
@@ -133,11 +176,13 @@
     words.forEach(w => w.classList.add('vte-in'));
     root.querySelectorAll('.vte-k').forEach(k => k.classList.add('vte-hl'));
     bars.forEach(b => b.classList.add('vte-on'));
-    ITEMS.forEach(i => { i.row.classList.add('vte-filled', 'vte-still'); i.amt.textContent = money(i.v); });
+    SPECS.forEach(s => s.slot.classList.add('vte-filled'));
+    allRows.forEach(r => r.classList.add('vte-filled', 'vte-still'));
+    labEl.textContent = money(labourCost); matEl.textContent = money(allMat);
     subEl.textContent = money(subtotal); taxEl.textContent = money(tax); totalEl.textContent = money(total);
     timeEl.textContent = fmtTime(NOTE_SECONDS);
     setStatus('vte-dot--done', 'Draft ready to review');
-    root.classList.add('vte-done');
+    root.classList.add('vte-done', 'vte-checked');
   }
 
   // ---------- Timeline ----------
@@ -158,36 +203,50 @@
     });
     words.forEach(w => w.classList.add('vte-in'));
     root.classList.remove('vte-playing');
+    await wait(400);
+
+    // 2. The model pulls out the measurements
+    setStatus('vte-dot--work', 'Pulling out the measurements');
+    for (const sp of SPECS) {
+      const span = root.querySelector(`.vte-k[data-k="${sp.k}"]`);
+      span.classList.add('vte-hl');
+      await wait(250);
+      await fly(span, sp.slot, sp.label);
+      sp.slot.classList.add('vte-filled');
+      await wait(100);
+    }
+    root.classList.add('vte-checked');
     await wait(500);
 
-    // 2. The model pulls out the details; code turns them into hours and prices
-    setStatus('vte-dot--work', 'Pulling out the details');
-    for (const it of ITEMS.filter(i => !i.mat)) {
-      const spans = [...root.querySelectorAll(`.vte-k[data-k="${it.k}"]`)];
-      spans.forEach(s => s.classList.add('vte-hl'));
-      await wait(450);
-      await fly(spans[0], it.row, it.chip);
-      it.row.classList.add('vte-filled');
-      await countTo(it.amt, it.v);
-      await wait(250);
+    // 3. Code works out labour and materials from them
+    setStatus('vte-dot--work', 'Working out labour & materials');
+    for (const r of labourRows) { r.classList.add('vte-filled'); await wait(160); }
+    const labCount = countTo(labEl, 0, labourCost, 600);
+    let sum = 0;
+    for (let i = 0; i < matRows.length; i++) {
+      matRows[i].classList.add('vte-filled');
+      sum += MATS[i][2];
+      matEl.textContent = money(sum);
+      await wait(95);
+    }
+    await labCount;
+    await wait(500);
+
+    // 4. Doors and windows, added by hand
+    setStatus('vte-dot--work', 'Doors & windows added by hand');
+    for (let i = 0; i < handRows.length; i++) {
+      handRows[i].classList.add('vte-filled');
+      const before = sum; sum += HAND[i][2];
+      await countTo(matEl, before, sum, 350);
+      await wait(200);
     }
 
-    // 3. Code works out the materials for those lines
-    setStatus('vte-dot--work', 'Adding materials');
-    await wait(300);
-    for (const it of ITEMS.filter(i => i.mat)) {
-      it.row.classList.add('vte-filled');
-      await countTo(it.amt, it.v, 450);
-      await wait(120);
-    }
-    await wait(250);
-
-    // 4. Totals, then the draft waits for a person
-    await Promise.all([countTo(subEl, subtotal, 800), countTo(taxEl, tax, 800), countTo(totalEl, total, 900)]);
+    // 5. Totals, then the draft waits for a person
+    await Promise.all([countTo(subEl, 0, subtotal, 800), countTo(taxEl, 0, tax, 800), countTo(totalEl, 0, total, 900)]);
     setStatus('vte-dot--done', 'Draft ready to review');
     root.classList.add('vte-done');
 
-    await wait(5000);
+    await wait(5500);
     root.classList.add('vte-out');
     await sleep(600);
     reset();

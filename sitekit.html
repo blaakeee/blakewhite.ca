@@ -111,43 +111,58 @@
       <p>SiteKit is pre-launch: an Android release build, a manager web panel and the server behind them, about fifty thousand lines of TypeScript. Four features do most of the work.</p>
       <div class="feature">
         <h3 class="h3">Voice-to-estimate</h3>
-        <p>A contractor describes the job out loud and adds photos. The server transcribes the recording, sorts it into a type of work and pulls out the measurements (“two coats, about forty square metres”), and the contractor checks those few numbers. Code turns them into priced lines from the company’s own rates, on the phone. The contractor reviews the lines and sends an itemized estimate to the customer by email, and the job opens. Revising a sent quote keeps the original.</p>
+        <p>A contractor describes the job out loud and adds photos. The server transcribes the recording, sorts it into a type of work and pulls out the measurements (“two coats, about forty square metres”), and the contractor checks those few numbers. Code turns them into priced lines from the company’s own rates, on the phone. The same measurements produce the materials list, too: give it a pole barn’s dimensions and it works out the posts, trusses, girts, steel panel and every run of trim, with labour hours for each stage. The contractor reviews the lines and sends an itemized estimate to the customer by email, and the job opens. Revising a sent quote keeps the original.</p>
         <figure class="figure vte-fig">
           <div class="vte-frame">
-            <div class="vte" role="img" aria-label="Animation: a 17-second voice note from a job site is transcribed. The details it mentions, 120 feet of trim at two coats and two rotted window sills to replace, prime and paint, are highlighted and become three labour lines in hours. The paint, primer and sill lumber those lines need are added automatically, then everything is priced into a draft estimate with HST and a total, waiting to be reviewed and sent.">
-              <div class="vte-col">
-                <div class="vte-card">
-                  <div class="vte-voice-head"><span class="vte-kicker">Voice note</span><span class="vte-voice-when">From the job site</span></div>
-                  <div class="vte-player">
-                    <div class="vte-play">
-                      <svg class="vte-i-play" viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg>
-                      <svg class="vte-i-pause" viewBox="0 0 14 14"><path d="M2.5 1.5h3.2v11H2.5zM8.3 1.5h3.2v11H8.3z"/></svg>
-                    </div>
-                    <div class="vte-wave"></div>
-                    <span class="vte-time">0:00</span>
+            <div class="vte" role="img" aria-label="Animation: a 16-second voice note describing a 44 by 24 foot pole barn is transcribed. Five measurements are highlighted and pulled out for the contractor to check. From them, SiteKit works out four labour lines totalling 47 hours and fifteen materials, from treated posts and roof trusses to steel panel and every run of trim. Two overhead doors, two walk doors and three windows are then added by hand, and everything is priced into a draft estimate with HST and a total, waiting to be reviewed and sent.">
+              <div class="vte-card vte-voice">
+                <div class="vte-player">
+                  <div class="vte-play">
+                    <svg class="vte-i-play" viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg>
+                    <svg class="vte-i-pause" viewBox="0 0 14 14"><path d="M2.5 1.5h3.2v11H2.5zM8.3 1.5h3.2v11H8.3z"/></svg>
                   </div>
+                  <div class="vte-wave"></div>
+                  <span class="vte-time">0:00</span>
                 </div>
-                <div class="vte-card">
-                  <div class="vte-status"><span class="vte-dot"></span><span class="vte-kicker vte-status-text">Voice note</span></div>
-                  <p class="vte-text"></p>
-                </div>
+                <div class="vte-status"><span class="vte-dot"></span><span class="vte-kicker vte-status-text">Voice note</span></div>
+                <p class="vte-text"></p>
+              </div>
+              <div class="vte-card vte-specs-card">
+                <div class="vte-specs-head"><span class="vte-kicker">Measurements</span><span class="vte-checked-mark">✓ Checked</span></div>
+                <p class="vte-specs-note">Read from the note by the model, checked by the contractor.</p>
+                <div class="vte-specs"></div>
               </div>
               <div class="vte-card vte-est">
                 <div class="vte-est-head">
-                  <div><div class="vte-kicker">Estimate #1042</div><div class="vte-est-title">Henderson · Queen St.</div></div>
+                  <div><div class="vte-kicker">Estimate #1043</div><div class="vte-est-title">Mitchell · Line 3 pole barn</div></div>
                   <span class="vte-badge">Draft · not yet a job</span>
                 </div>
-                <div class="vte-rows"></div>
-                <div class="vte-totals">
-                  <div class="vte-tot"><span>Subtotal</span><span class="vte-sub">—</span></div>
-                  <div class="vte-tot"><span>HST 13%</span><span class="vte-tax">—</span></div>
-                  <div class="vte-tot vte-grand"><span>Total</span><span class="vte-total">—</span></div>
+                <div class="vte-est-body">
+                  <div class="vte-lab-col">
+                    <div class="vte-group vte-kicker">Labour</div>
+                    <div class="vte-labour-rows"></div>
+                  </div>
+                  <div class="vte-mat-col">
+                    <div class="vte-group vte-kicker">Materials <span class="vte-tag">Auto-added</span></div>
+                    <div class="vte-mat-rows"></div>
+                    <div class="vte-group vte-kicker">Doors &amp; windows <span class="vte-tag">Added by hand</span></div>
+                    <div class="vte-hand-rows"></div>
+                  </div>
+                  <div class="vte-tot-col">
+                    <div class="vte-totals">
+                      <div class="vte-tot"><span>Labour<small class="vte-labour-sub"></small></span><span class="vte-lab">—</span></div>
+                      <div class="vte-tot"><span>Materials</span><span class="vte-mat">—</span></div>
+                      <div class="vte-tot"><span>Subtotal</span><span class="vte-sub">—</span></div>
+                      <div class="vte-tot"><span>HST 13%</span><span class="vte-tax">—</span></div>
+                      <div class="vte-tot vte-grand"><span>Total</span><span class="vte-total">—</span></div>
+                    </div>
+                    <div class="vte-foot"><span class="vte-ready">✓ From one voice note</span><span class="vte-send">Review &amp; send</span></div>
+                  </div>
                 </div>
-                <div class="vte-foot"><span class="vte-ready">✓ From one voice note</span><span class="vte-send">Review &amp; send</span></div>
               </div>
             </div>
           </div>
-          <figcaption class="caption">Fig. 9 · One voice note, one draft estimate. The model pulls out the details (highlighted). Code turns them into labour hours, adds the materials those lines need, and prices it all from the company’s rates. Nothing is sent until a person reviews it.</figcaption>
+          <figcaption class="caption">Fig. 9 · A pole barn quoted from one voice note. The model pulls out the measurements; code works out the labour hours and every material from them. Doors and windows were added by hand, and nothing is sent until a person reviews it. Prices are sample rates.</figcaption>
         </figure>
       </div>
       <div class="feature">
