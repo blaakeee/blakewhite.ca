@@ -419,6 +419,14 @@ h1, h2, h3, p { margin: 0; }
   font-size: 13px; font-weight: 600; color: #fff; background: var(--ink);
   padding: 5px 11px; border-radius: 999px; box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .5);
 }
+/* Browsers without container queries (older Safari): stack on phones */
+@supports not (container-type: inline-size) {
+  @media (max-width: 767px) {
+    .vte { grid-template-columns: 1fr; grid-template-areas: "voice" "specs" "est"; gap: 12px; }
+    .vte-text { min-height: 0; }
+    .vte-est-body { grid-template-columns: 1fr; grid-template-areas: "lab" "mats" "tot"; }
+  }
+}
 @container (max-width: 640px) {
   .vte { grid-template-columns: 1fr; grid-template-areas: "voice" "specs" "est"; gap: 12px; }
   .vte-text { min-height: 0; }
