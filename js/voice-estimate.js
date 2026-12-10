@@ -32,26 +32,30 @@
   ];
   const RATE = 85;
   const LABOUR = [
-    ['Set posts, trusses & girts', 12.5],
-    ['Install roof panels', 5],
-    ['Install wall panels', 17.2],
-    ['Install trim', 12.3]
+    ['Dig holes & set posts', 16],
+    ['Set trusses, girts & purlins', 24],
+    ['Install roof panels', 14],
+    ['Install wall panels', 20],
+    ['Install trim', 12],
+    ['Hang doors & windows', 10]
   ];
-  // [name, quantity shown, line price]. Quantities are from a real SiteKit estimate.
+  // [name, quantity shown, line price]. Line items follow a real SiteKit pole barn estimate,
+  // with quantities recalculated from the dimensions (Dec 2026 check): 44 × 24 ft, 12 ft walls,
+  // 4/12 pitch, 1.5 ft overhangs, purlins and girts 24 in. on centre, posts 8 ft max spacing.
   // Prices are sample rates, checked against Ontario retail and rental prices (Dec 2026).
   const MATS = [
-    ['6x6x20 treated posts', '×13', 13 * 200],
-    ['Concrete for post holes', '×13', 13 * 36],
+    ['6x6x20 treated posts', '×18', 18 * 200],
+    ['Concrete for post holes', '×18', 18 * 36],
     ['Roof trusses', '×12', 12 * 300],
-    ['2x6x12 girts & purlins', '×55', 55 * 15.5],
-    ['29ga steel panel (incl. waste)', '1424 sq ft', 1424 * 2.5],
-    ['Screws & washers', '1424 sq ft', 1424 * 0.12],
-    ['Synthetic underlayment', '382 sq ft', 382 * 0.35],
+    ['2x6x12 girts & purlins', '×139', 139 * 15.5],
+    ['29ga steel panel, roof & walls', '2889 sq ft', 2889 * 2.5],
+    ['Screws & washers', '2889 sq ft', 2889 * 0.12],
+    ['Synthetic underlayment', '1338 sq ft', 1338 * 0.35],
     ['Ridge cap', '47 linear ft', 47 * 6.5],
     ['Eave / drip edge', '94 linear ft', 94 * 3.25],
-    ['Gable / rake trim', '15 linear ft', 15 * 5.5],
+    ['Gable / rake trim', '57 linear ft', 57 * 5.5],
     ['Corner trim', '52 linear ft', 52 * 5.5],
-    ['Base / J-channel trim', '100 linear ft', 100 * 3.75],
+    ['Base / J-channel trim', '106 linear ft', 106 * 3.75],
     ['Closure strip & butyl tape', '141 linear ft', 141 * 1.6],
     ['Telehandler rental', '2 day', 2 * 650],
     ['Mobilization', '1 job', 350]
