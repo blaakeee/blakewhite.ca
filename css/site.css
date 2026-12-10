@@ -391,6 +391,10 @@ h1, h2, h3, p { margin: 0; }
 .vte-skel::before { width: 55%; }
 .vte-skel::after { width: 20%; }
 .vte-filled .vte-skel { opacity: 0; }
+.vte-group { margin: 12px 0 2px; display: flex; align-items: center; gap: 8px; }
+.vte-tag { font-size: 10px; letter-spacing: .04em; text-transform: none; color: var(--muted); background: var(--vte-skel); border-radius: 999px; padding: 1px 8px; }
+.vte-row--mat { min-height: 44px; padding-top: 5px; padding-bottom: 5px; }
+.vte-row--mat .vte-row-name { font-size: 14px; font-weight: 500; }
 .vte-row-name { font-size: 15px; font-weight: 600; line-height: 1.35; }
 .vte-row-sub, .vte-row-amt, .vte-tot span:last-child { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 .vte-row-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }

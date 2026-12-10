@@ -20,10 +20,14 @@
     ['prime and paint them', 'prime'],
     [' too.']
   ];
+  // Labour comes from what was said; materials are worked out by code from those lines.
   const ITEMS = [
-    { k: 'trim',  chip: '120 ft · trim · 2 coats', name: 'Exterior trim, 2 coats',  sub: '120 lf × $4.25', v: 510 },
-    { k: 'sills', chip: '2 sills · replace',       name: 'Replace window sills',    sub: '2 × $185.00',    v: 370 },
-    { k: 'prime', chip: '2 sills · prime + paint', name: 'Prime & paint new sills', sub: '2 × $45.00',     v: 90 }
+    { k: 'trim',  chip: '120 ft · trim · 2 coats', name: 'Exterior trim, 2 coats',  sub: '6 hr × $85.00', v: 510 },
+    { k: 'sills', chip: '2 sills · replace',       name: 'Replace window sills',    sub: '4 hr × $85.00', v: 340 },
+    { k: 'prime', chip: '2 sills · prime + paint', name: 'Prime & paint new sills', sub: '1 hr × $85.00', v: 85 },
+    { mat: true, name: 'Exterior paint',  sub: '1 gal × $68.00', v: 68 },
+    { mat: true, name: 'Exterior primer', sub: '1 qt × $24.00',  v: 24 },
+    { mat: true, name: 'Sill stock, 2x8', sub: '2 × $38.00',     v: 76 }
   ];
   const TAX = 0.13;
 
@@ -53,9 +57,14 @@
   const bars = [...wave.children];
 
   const rowsEl = $('.vte-rows');
+  const group = label => {
+    const g = document.createElement('div'); g.className = 'vte-group vte-kicker'; g.innerHTML = label; rowsEl.appendChild(g);
+  };
+  group('Labour');
   for (const it of ITEMS) {
+    if (it.mat && !ITEMS.matStarted) { ITEMS.matStarted = true; group('Materials <span class="vte-tag">Auto-added</span>'); }
     const row = document.createElement('div');
-    row.className = 'vte-row';
+    row.className = 'vte-row' + (it.mat ? ' vte-row--mat' : '');
     row.innerHTML =
       '<div class="vte-skel"></div>' +
       `<div class="vte-row-main"><div class="vte-row-name">${it.name}</div><div class="vte-row-sub">${it.sub}</div></div>` +
@@ -151,9 +160,9 @@
     root.classList.remove('vte-playing');
     await wait(500);
 
-    // 2. The model pulls out the details; code prices each line
+    // 2. The model pulls out the details; code turns them into hours and prices
     setStatus('vte-dot--work', 'Pulling out the details');
-    for (const it of ITEMS) {
+    for (const it of ITEMS.filter(i => !i.mat)) {
       const spans = [...root.querySelectorAll(`.vte-k[data-k="${it.k}"]`)];
       spans.forEach(s => s.classList.add('vte-hl'));
       await wait(450);
@@ -163,7 +172,17 @@
       await wait(250);
     }
 
-    // 3. Totals, then the draft waits for a person
+    // 3. Code works out the materials for those lines
+    setStatus('vte-dot--work', 'Adding materials');
+    await wait(300);
+    for (const it of ITEMS.filter(i => i.mat)) {
+      it.row.classList.add('vte-filled');
+      await countTo(it.amt, it.v, 450);
+      await wait(120);
+    }
+    await wait(250);
+
+    // 4. Totals, then the draft waits for a person
     await Promise.all([countTo(subEl, subtotal, 800), countTo(taxEl, tax, 800), countTo(totalEl, total, 900)]);
     setStatus('vte-dot--done', 'Draft ready to review');
     root.classList.add('vte-done');
