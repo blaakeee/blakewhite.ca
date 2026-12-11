@@ -1,6 +1,7 @@
 /* Voice note → estimate animation (SiteKit case study, Fig. 9).
    Markup lives in sitekit.html (.vte); styles in css/site.css under "Voice-to-estimate animation".
-   The model reads the measurements out of the note; code works out labour and materials.
+   Data is SiteKit's own output for this voice note (Dec 2026): the transcript, the measurements the
+   model read (converted from metres), and the line items and totals from SiteKit's pricing code.
    Loops while on screen, pauses when scrolled away or the tab is hidden,
    and shows the finished estimate without motion for prefers-reduced-motion. */
 (() => {
@@ -8,78 +9,69 @@
   if (!root) return;
   const $ = s => root.querySelector(s);
 
-  // ---------- Content ----------
-  const NOTE_SECONDS = 16;
+  // ---------- Content (from SiteKit) ----------
+  const NOTE_SECONDS = 9;
   const TRANSCRIPT = [
-    ['Pole barn for the Mitchells out on Line 3. '],
-    ['44 by 24', 'size'],
-    [', '],
-    ['12-foot walls', 'walls'],
-    [', '],
-    ['4/12 pitch', 'pitch'],
-    ['. '],
-    ['Steel roof and walls', 'steel'],
-    [', '],
-    ['trusses every 4 feet', 'truss'],
-    [". I'll add the doors and windows after."]
+    ["We're going to be doing a pole barn out at this site. It's going to be "],
+    ['22 meters', 'length'],
+    [' by '],
+    ['15 meters', 'width'],
+    [', two stories with a '],
+    ['slope roof', 'pitch'],
+    ['.']
   ];
-  const SPECS = [
-    { k: 'size',  label: '44 × 24 ft' },
-    { k: 'walls', label: '12 ft walls' },
-    { k: 'pitch', label: '4/12 pitch' },
-    { k: 'steel', label: 'Steel roof + walls' },
-    { k: 'truss', label: 'Trusses 4 ft o.c.' }
+  // Confirmation card. `said` is what the card shows as "You said"; `notStated` gets the amber badge.
+  const PARAMS = [
+    { k: 'length', label: 'Building length', value: '72.18 ft', said: '22 m', chip: '22 m' },
+    { k: 'width',  label: 'Building width',  value: '49.21 ft', said: '15 m', chip: '15 m' },
+    { k: 'wall',   label: 'Wall height',     value: '12 ft', notStated: true },
+    { k: 'pitch',  label: 'Roof pitch',      value: '4 in 12', chip: 'Sloped roof' }
   ];
-  const RATE = 85;
+  const ADDONS = [['Overhead doors', 0], ['Walk doors', 0], ['Windows', 0]];
+  const RATE = 74.75;
   const LABOUR = [
-    ['Dig holes & set posts', 16],
-    ['Set trusses, girts & purlins', 24],
-    ['Install roof panels', 14],
-    ['Install wall panels', 20],
-    ['Install trim', 12],
-    ['Hang doors & windows', 10]
+    ['Set posts, trusses & girts', '197.3 hr'],
+    ['Install roof panels', '57.2 hr'],
+    ['Install wall panels', '60.3 hr'],
+    ['Install trim', '24.9 hr']
   ];
-  // [name, quantity shown, line price]. Line items follow a real SiteKit pole barn estimate,
-  // with quantities recalculated from the dimensions (Dec 2026 check): 44 × 24 ft, 12 ft walls,
-  // 4/12 pitch, 1.5 ft overhangs, purlins and girts 24 in. on centre, posts 8 ft max spacing.
-  // Prices are sample rates, checked against Ontario retail and rental prices (Dec 2026).
+  const HOURS = '339.7';
+  // [name, quantity as SiteKit shows it, amount]
   const MATS = [
-    ['6x6x20 treated posts', '×18', 18 * 200],
-    ['Concrete for post holes', '×18', 18 * 36],
-    ['Roof trusses', '×12', 12 * 300],
-    ['2x6x12 girts & purlins', '×139', 139 * 15.5],
-    ['29ga steel panel, roof & walls', '2889 sq ft', 2889 * 2.5],
-    ['Screws & washers', '2889 sq ft', 2889 * 0.12],
-    ['Synthetic underlayment', '1338 sq ft', 1338 * 0.35],
-    ['Ridge cap', '47 linear ft', 47 * 6.5],
-    ['Eave / drip edge', '94 linear ft', 94 * 3.25],
-    ['Gable / rake trim', '57 linear ft', 57 * 5.5],
-    ['Corner trim', '52 linear ft', 52 * 5.5],
-    ['Base / J-channel trim', '106 linear ft', 106 * 3.75],
-    ['Closure strip & butyl tape', '141 linear ft', 141 * 1.6],
-    ['Telehandler rental', '2 day', 2 * 650],
-    ['Mobilization', '1 job', 350]
+    ['6x6x20 treated posts', '×31', 5022.00],
+    ['Concrete for post holes', '×31', 818.40],
+    ['Roof trusses', '×19', 8664.00],
+    ['2x6x12 girts & purlins', '×122', 2049.60],
+    ['29ga steel panel, roof & walls (incl. waste)', '8054 sq ft', 29960.88],
+    ['Screws & washers', '8054 sq ft', 2416.20],
+    ['Synthetic underlayment', '4405 sq ft', 1850.10],
+    ['Ridge cap', '75 linear ft', 855.00],
+    ['Eave / drip edge', '149 linear ft', 1072.80],
+    ['Gable / rake trim', '108 linear ft', 907.20],
+    ['Corner trim', '48 linear ft', 432.00],
+    ['Base / J-channel trim', '243 linear ft', 1603.80],
+    ['Closure strip & butyl tape', '223 linear ft', 481.68],
+    ['Telehandler rental', '4 day', 1800.00],
+    ['Mobilization', '1 job', 250.00]
   ];
-  const HAND = [
-    ['Overhead door 12x12', '×2', 2 * 3400],
-    ['Walk door', '×2', 2 * 650],
-    ['Window', '×3', 3 * 420]
-  ];
-  const TAX = 0.13;
+  // SiteKit's totals. Labour is priced from unrounded hours × rate, so it is subtotal − materials.
+  const SUBTOTAL = 83576.24, TAX = 10864.91, TOTAL = 94441.15;
+  const MATERIALS = Math.round(MATS.reduce((s, m) => s + m[2], 0) * 100) / 100;
+  const LABOUR_COST = Math.round((SUBTOTAL - MATERIALS) * 100) / 100;
 
   // ---------- Build ----------
   const money = n => n.toLocaleString('en-CA', { style: 'currency', currency: 'CAD' });
-  const round2 = n => Math.round(n * 100) / 100;
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
   const text = $('.vte-text');
   const words = [];
   for (const [t, k] of TRANSCRIPT) {
     let host = text;
-    if (k) { host = document.createElement('span'); host.className = 'vte-k'; host.dataset.k = k; text.appendChild(host); }
+    if (k) { host = el('span', 'vte-k'); host.dataset.k = k; text.appendChild(host); }
     for (const tok of t.split(/(\s+)/)) {
       if (!tok) continue;
       if (/^\s+$/.test(tok)) { host.appendChild(document.createTextNode(tok)); continue; }
-      const w = document.createElement('span'); w.className = 'vte-w'; w.textContent = tok;
+      const w = el('span', 'vte-w'); w.textContent = tok;
       host.appendChild(w); words.push(w);
     }
   }
@@ -87,40 +79,38 @@
   const wave = $('.vte-wave');
   const BARS = 40;
   for (let i = 0; i < BARS; i++) {
-    const b = document.createElement('i');
+    const b = el('i');
     b.style.height = (22 + 70 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.43))).toFixed(0) + '%';
     wave.appendChild(b);
   }
   const bars = [...wave.children];
 
-  const specsEl = $('.vte-specs');
-  for (const sp of SPECS) {
-    const slot = document.createElement('span');
-    slot.className = 'vte-slot';
-    slot.innerHTML = `<span>${sp.label}</span>`;
-    specsEl.appendChild(slot);
-    sp.slot = slot;
+  const paramsEl = $('.vte-params');
+  for (const p of PARAMS) {
+    const row = el('div', 'vte-param');
+    const note = p.notStated ? '<span class="vte-badge-amber">Not stated</span>'
+      : p.said ? `<span class="vte-said">You said ${p.said}</span>` : '';
+    row.innerHTML =
+      `<span class="vte-param-label">${p.label}</span>` +
+      `<span class="vte-param-val"><span class="vte-skel"></span><b>${p.value}</b>${note}</span>`;
+    paramsEl.appendChild(row);
+    p.row = row; p.target = row.querySelector('.vte-param-val');
+  }
+  const addonsEl = $('.vte-addons');
+  for (const [name, n] of ADDONS) {
+    addonsEl.appendChild(el('div', 'vte-addon',
+      `<span>${name}</span><span class="vte-stepper"><i>−</i><b>${n}</b><i>+</i></span>`));
   }
 
   const line = (host, name, qty, cls) => {
-    const row = document.createElement('div');
-    row.className = 'vte-line ' + (cls || '');
-    row.innerHTML = `<span class="vte-skel"></span><span class="vte-line-name">${name}</span><span class="vte-line-qty">${qty}</span>`;
+    const row = el('div', 'vte-line ' + (cls || ''),
+      `<span class="vte-skel"></span><span class="vte-line-name">${name}</span><span class="vte-line-qty">${qty}</span>`);
     host.appendChild(row);
     return row;
   };
-  const labourEl = $('.vte-labour-rows'), matsEl = $('.vte-mat-rows'), handEl = $('.vte-hand-rows');
-  const labourRows = LABOUR.map(([n, h]) => line(labourEl, n, `${h} hr`));
-  const matRows = MATS.map(([n, q]) => line(matsEl, n, q, 'vte-line--sm'));
-  const handRows = HAND.map(([n, q]) => line(handEl, n, q, 'vte-line--sm'));
-
-  const hours = LABOUR.reduce((s, [, h]) => s + h, 0);
-  const labourCost = round2(hours * RATE);
-  const allMat = round2([...MATS, ...HAND].reduce((s, m) => s + m[2], 0));
-  const subtotal = round2(labourCost + allMat);
-  const tax = round2(subtotal * TAX);
-  const total = round2(subtotal + tax);
-  $('.vte-labour-sub').textContent = `${hours.toFixed(0)} hr × ${money(RATE)}`;
+  const labourRows = LABOUR.map(([n, h]) => line($('.vte-labour-rows'), n, h));
+  const matRows = MATS.map(([n, q]) => line($('.vte-mat-rows'), n, q, 'vte-line--sm'));
+  $('.vte-labour-sub').textContent = `${HOURS} hr × ${money(RATE)}`;
 
   const dot = $('.vte-dot'), statusText = $('.vte-status-text'), timeEl = $('.vte-time');
   const labEl = $('.vte-lab'), matEl = $('.vte-mat'), subEl = $('.vte-sub'), taxEl = $('.vte-tax'), totalEl = $('.vte-total');
@@ -141,19 +131,18 @@
     requestAnimationFrame(f);
   });
   const ease = p => 1 - Math.pow(1 - p, 3);
-  const countTo = (el, from, to, ms = 700) => tween(ms, p => { el.textContent = money(from + (to - from) * ease(p)); });
+  const countTo = (node, to, ms = 700) => tween(ms, p => { node.textContent = money(to * ease(p)); });
   const setStatus = (cls, label) => { dot.className = 'vte-dot ' + cls; statusText.textContent = label; };
   const fmtTime = s => '0:' + String(s).padStart(2, '0');
 
   function fly(fromEl, toEl, label) {
     const c = root.getBoundingClientRect(), a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
-    const chip = document.createElement('div');
-    chip.className = 'vte-chip'; chip.textContent = label;
+    const chip = el('div', 'vte-chip'); chip.textContent = label;
     root.appendChild(chip);
     const w = chip.offsetWidth, h = chip.offsetHeight;
     const x0 = a.left - c.left, y0 = a.top - c.top + a.height / 2 - h / 2;
     chip.style.left = x0 + 'px'; chip.style.top = y0 + 'px';
-    const dx = (b.left - c.left + b.width / 2 - w / 2) - x0;
+    const dx = (b.right - c.left - w) - x0;
     const dy = (b.top - c.top + b.height / 2 - h / 2) - y0;
     const anim = chip.animate([
       { transform: 'translate(0,0) scale(.85)', opacity: 0 },
@@ -164,13 +153,12 @@
     return anim.finished.then(() => chip.remove());
   }
 
-  const allRows = [...labourRows, ...matRows, ...handRows];
+  const allRows = [...labourRows, ...matRows, ...PARAMS.map(p => p.row)];
   function reset() {
-    root.classList.remove('vte-playing', 'vte-done', 'vte-checked');
+    root.classList.remove('vte-playing', 'vte-done', 'vte-checked', 'vte-addons-in');
     words.forEach(w => w.classList.remove('vte-in'));
     root.querySelectorAll('.vte-k').forEach(k => k.classList.remove('vte-hl'));
     bars.forEach(b => b.classList.remove('vte-on'));
-    SPECS.forEach(s => s.slot.classList.remove('vte-filled'));
     allRows.forEach(r => r.classList.remove('vte-filled', 'vte-still'));
     labEl.textContent = matEl.textContent = subEl.textContent = taxEl.textContent = totalEl.textContent = '—';
     timeEl.textContent = fmtTime(0);
@@ -181,13 +169,12 @@
     words.forEach(w => w.classList.add('vte-in'));
     root.querySelectorAll('.vte-k').forEach(k => k.classList.add('vte-hl'));
     bars.forEach(b => b.classList.add('vte-on'));
-    SPECS.forEach(s => s.slot.classList.add('vte-filled'));
     allRows.forEach(r => r.classList.add('vte-filled', 'vte-still'));
-    labEl.textContent = money(labourCost); matEl.textContent = money(allMat);
-    subEl.textContent = money(subtotal); taxEl.textContent = money(tax); totalEl.textContent = money(total);
+    labEl.textContent = money(LABOUR_COST); matEl.textContent = money(MATERIALS);
+    subEl.textContent = money(SUBTOTAL); taxEl.textContent = money(TAX); totalEl.textContent = money(TOTAL);
     timeEl.textContent = fmtTime(NOTE_SECONDS);
     setStatus('vte-dot--done', 'Draft ready to review');
-    root.classList.add('vte-done', 'vte-checked');
+    root.classList.add('vte-done', 'vte-checked', 'vte-addons-in');
   }
 
   // ---------- Timeline ----------
@@ -199,7 +186,7 @@
     root.classList.add('vte-playing');
     setStatus('vte-dot--rec', 'Transcribing');
     await gate();
-    await tween(5500, p => {
+    await tween(4500, p => {
       const nw = Math.floor(p * words.length * 1.02);
       words.forEach((w, i) => w.classList.toggle('vte-in', i < nw));
       const nb = Math.round(p * BARS);
@@ -210,23 +197,31 @@
     root.classList.remove('vte-playing');
     await wait(400);
 
-    // 2. The model pulls out the measurements
-    setStatus('vte-dot--work', 'Pulling out the measurements');
-    for (const sp of SPECS) {
-      const span = root.querySelector(`.vte-k[data-k="${sp.k}"]`);
+    // 2. The model reads the measurements and converts them to feet; anything not said is flagged
+    setStatus('vte-dot--work', 'Reading the measurements');
+    for (const p of PARAMS) {
+      if (p.notStated) {
+        await wait(250);
+        p.row.classList.add('vte-filled');
+        await wait(700);
+        continue;
+      }
+      const span = root.querySelector(`.vte-k[data-k="${p.k}"]`);
       span.classList.add('vte-hl');
       await wait(250);
-      await fly(span, sp.slot, sp.label);
-      sp.slot.classList.add('vte-filled');
-      await wait(100);
+      await fly(span, p.target, p.chip);
+      p.row.classList.add('vte-filled');
+      await wait(150);
     }
+    root.classList.add('vte-addons-in');
+    await wait(600);
     root.classList.add('vte-checked');
     await wait(500);
 
-    // 3. Code works out labour and materials from them
+    // 3. SiteKit's code works out labour and materials from them
     setStatus('vte-dot--work', 'Working out labour & materials');
     for (const r of labourRows) { r.classList.add('vte-filled'); await wait(160); }
-    const labCount = countTo(labEl, 0, labourCost, 600);
+    const labCount = countTo(labEl, LABOUR_COST, 600);
     let sum = 0;
     for (let i = 0; i < matRows.length; i++) {
       matRows[i].classList.add('vte-filled');
@@ -234,20 +229,12 @@
       matEl.textContent = money(sum);
       await wait(95);
     }
+    matEl.textContent = money(MATERIALS);
     await labCount;
-    await wait(500);
+    await wait(400);
 
-    // 4. Doors and windows, added by hand
-    setStatus('vte-dot--work', 'Doors & windows added by hand');
-    for (let i = 0; i < handRows.length; i++) {
-      handRows[i].classList.add('vte-filled');
-      const before = sum; sum += HAND[i][2];
-      await countTo(matEl, before, sum, 350);
-      await wait(200);
-    }
-
-    // 5. Totals, then the draft waits for a person
-    await Promise.all([countTo(subEl, 0, subtotal, 800), countTo(taxEl, 0, tax, 800), countTo(totalEl, 0, total, 900)]);
+    // 4. Totals, then the draft waits for a person
+    await Promise.all([countTo(subEl, SUBTOTAL, 800), countTo(taxEl, TAX, 800), countTo(totalEl, TOTAL, 900)]);
     setStatus('vte-dot--done', 'Draft ready to review');
     root.classList.add('vte-done');
 
