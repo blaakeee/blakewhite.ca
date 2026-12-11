@@ -1,10 +1,10 @@
 /* Voice note → estimate animation (SiteKit case study, Fig. 9).
    Markup lives in sitekit.html (.vte); styles in css/site.css under "Voice-to-estimate animation".
-   Data is SiteKit's own output (Dec 2026) for one voice note, in three states:
-     0 · straight from the note (wall height not stated, so the 12 ft default is used)
-     1 · the contractor adds 2 overhead doors, 2 walk doors and 3 windows; a check fires
-         because 12 ft doors don't fit 12 ft walls
-     2 · the contractor sets the wall height to 20 ft; the check clears and everything recalculates
+   Data is SiteKit's own output (Dec 2026) for one voice note, in the two states the app produces:
+     draft   · straight from the note: metres converted to feet, "two stories" sets 20 ft walls,
+               and a check says the upper floor isn't priced
+     addOns  · the contractor adds 2 overhead doors, 2 walk doors and 3 windows; their lines and
+               install labour appear, and the wall steel and trim come down for the openings
    Loops while on screen, pauses when scrolled away or the tab is hidden,
    and shows the final state without motion for prefers-reduced-motion. */
 (() => {
@@ -19,57 +19,61 @@
     ['22 meters', 'length'],
     [' by '],
     ['15 meters', 'width'],
-    [', two stories with a '],
+    [', '],
+    ['two stories', 'storeys'],
+    [' with a '],
     ['slope roof', 'pitch'],
     ['.']
   ];
+  // Confirmation card rows, in the app's order. `fill` is the order they fill in as the note is read.
   const PARAMS = [
-    { k: 'length', label: 'Building length', value: '72.18 ft', said: '22 m', chip: '22 m' },
-    { k: 'width',  label: 'Building width',  value: '49.21 ft', said: '15 m', chip: '15 m' },
-    { k: 'wall',   label: 'Wall height',     value: '12 ft', edited: '20 ft', notStated: true },
-    { k: 'pitch',  label: 'Roof pitch',      value: '4 in 12', chip: 'Sloped roof' }
+    { k: 'length',  label: 'Building length', value: '72.18 ft', note: 'You said 22 m', chip: '22 m', fill: 0 },
+    { k: 'width',   label: 'Building width',  value: '49.21 ft', note: 'You said 15 m', chip: '15 m', fill: 1 },
+    { k: 'wall',    label: 'Wall height',     value: '20 ft',    note: 'From 2 storeys', fill: 3 },
+    { k: 'storeys', label: 'Storeys',         value: '2',        note: 'You said 2 storeys', chip: '2 storeys', fill: 2 },
+    { k: 'pitch',   label: 'Roof pitch',      value: '4 in 12',  chip: 'Sloped roof', fill: 4 }
   ];
   const ADDONS = [['Overhead doors', 2], ['Walk doors', 2], ['Windows', 3]];   // [name, count the contractor sets]
-  const WARNING = '12 ft overhead doors need walls taller than 12 ft.';
   const RATE = 74.75;
 
-  // Each line: name, then per state [quantity shown, amount]. null = not on the estimate yet.
-  const LABOUR = [
-    ['Set posts, trusses & girts', ['197.3 hr'], ['197.3 hr'], ['197.3 hr']],
-    ['Install roof panels',        ['57.2 hr'],  ['57.2 hr'],  ['57.2 hr']],
-    ['Install wall panels',        ['60.3 hr'],  ['53.8 hr'],  ['89.1 hr']],
-    ['Install trim',               ['24.9 hr'],  ['24.9 hr'],  ['26.1 hr']]
+  // Generated from cornwall-pole-barn-303-v2.json (SiteKit PR #304 + #306), realFlow states "draft" and "addOns".
+  // [kind (l)abour/(m)aterial, name, draft [qty, amount] or null, with add-ons [qty, amount]]
+  const LINES = [
+    ["m", "6x6x24 treated posts", ["×31", 6026.4], ["×31", 6026.4]],
+    ["m", "Concrete for post holes", ["×31", 818.4], ["×31", 818.4]],
+    ["m", "Roof trusses, 50 ft span", ["×19", 25080], ["×19", 25080]],
+    ["m", "2x6x12 wall girts", ["×203", 3410.4], ["×203", 3410.4]],
+    ["m", "2x4x12 roof purlins", ["×186", 2008.8], ["×186", 2008.8]],
+    ["l", "Set posts, trusses, girts & purlins", ["206.3 hr", 15420.93], ["206.3 hr", 15420.93]],
+    ["m", "29ga steel panel, roof & walls (incl. waste)", ["10190 sq ft", 37906.8], ["9798 sq ft", 36448.56]],
+    ["m", "Screws & washers", ["10190 sq ft", 3057], ["9798 sq ft", 2939.4]],
+    ["m", "Synthetic underlayment", ["4405 sq ft", 1850.1], ["4405 sq ft", 1850.1]],
+    ["l", "Install roof panels", ["57.2 hr", 4275.7], ["57.2 hr", 4275.7]],
+    ["l", "Install wall panels", ["95.6 hr", 7146.1], ["89.1 hr", 6660.23]],
+    ["m", "Ridge cap", ["75 linear ft", 855], ["75 linear ft", 855]],
+    ["m", "Eave / drip edge", ["149 linear ft", 1072.8], ["149 linear ft", 1072.8]],
+    ["m", "Gable / rake trim", ["108 linear ft", 907.2], ["108 linear ft", 907.2]],
+    ["m", "Corner trim", ["80 linear ft", 720], ["80 linear ft", 720]],
+    ["m", "Base / J-channel trim", ["243 linear ft", 1603.8], ["213 linear ft", 1405.8]],
+    ["m", "Closure strip & butyl tape", ["223 linear ft", 481.68], ["223 linear ft", 481.68]],
+    ["l", "Install trim", ["26.1 hr", 1950.98], ["24.9 hr", 1861.28]],
+    ["m", "Overhead door 12x12", null, ["×2", 5760]],
+    ["m", "Walk door", null, ["×2", 1560]],
+    ["m", "Window", null, ["×3", 1260]],
+    ["l", "Hang doors & set windows", null, ["24.5 hr", 1831.38]],
+    ["m", "Telehandler rental", ["4 day", 1800], ["4 day", 1800]],
+    ["m", "Mobilization", ["1 job", 250], ["1 job", 250]]
   ];
-  const MATS = [
-    ['6x6x20 treated posts', ['×31', 5022.00], ['×31', 5022.00], ['×31', 5022.00]],
-    ['Concrete for post holes', ['×31', 818.40], ['×31', 818.40], ['×31', 818.40]],
-    ['Roof trusses', ['×19', 8664.00], ['×19', 8664.00], ['×19', 8664.00]],
-    ['2x6x12 girts & purlins', ['×122', 2049.60], ['×122', 2049.60], ['×203', 3410.40]],
-    ['29ga steel panel, roof & walls (incl. waste)', ['8054 sq ft', 29960.88], ['7661 sq ft', 28498.92], ['9798 sq ft', 36448.56]],
-    ['Screws & washers', ['8054 sq ft', 2416.20], ['7661 sq ft', 2298.30], ['9798 sq ft', 2939.40]],
-    ['Synthetic underlayment', ['4405 sq ft', 1850.10], ['4405 sq ft', 1850.10], ['4405 sq ft', 1850.10]],
-    ['Ridge cap', ['75 linear ft', 855.00], ['75 linear ft', 855.00], ['75 linear ft', 855.00]],
-    ['Eave / drip edge', ['149 linear ft', 1072.80], ['149 linear ft', 1072.80], ['149 linear ft', 1072.80]],
-    ['Gable / rake trim', ['108 linear ft', 907.20], ['108 linear ft', 907.20], ['108 linear ft', 907.20]],
-    ['Corner trim', ['48 linear ft', 432.00], ['48 linear ft', 432.00], ['80 linear ft', 720.00]],
-    ['Base / J-channel trim', ['243 linear ft', 1603.80], ['243 linear ft', 1603.80], ['243 linear ft', 1603.80]],
-    ['Closure strip & butyl tape', ['223 linear ft', 481.68], ['223 linear ft', 481.68], ['223 linear ft', 481.68]],
-    ['Overhead door 12x12', null, ['×2', 5760.00], ['×2', 5760.00]],
-    ['Walk door', null, ['×2', 1560.00], ['×2', 1560.00]],
-    ['Window', null, ['×3', 1260.00], ['×3', 1260.00]],
-    ['Telehandler rental', ['4 day', 1800.00], ['4 day', 1800.00], ['4 day', 1800.00]],
-    ['Mobilization', ['1 job', 250.00], ['1 job', 250.00], ['1 job', 250.00]]
+  const TOTALS = [
+    {"subtotal": 116642.09, "tax": 15163.47, "total": 131805.56, "labourHours": 385.2},
+    {"subtotal": 124704.06, "tax": 16211.53, "total": 140915.59, "labourHours": 402}
   ];
-  // SiteKit's totals per state. Labour is priced from unrounded hours × rate, so labour = subtotal − materials.
-  const STATES = [
-    { hours: '339.7', subtotal: 83576.24, tax: 10864.91, total: 94441.15 },
-    { hours: '333.2', subtotal: 90090.50, tax: 11711.77, total: 101802.27 },
-    { hours: '369.7', subtotal: 103058.42, tax: 13397.59, total: 116456.01 }
-  ];
-  const r2 = n => Math.round(n * 100) / 100;
-  STATES.forEach((s, i) => {
-    s.materials = r2(MATS.reduce((sum, m) => sum + (m[i + 1] ? m[i + 1][1] : 0), 0));
-    s.labour = r2(s.subtotal - s.materials);
+  const CHECK = "2 storeys sets the wall height only. The upper floor (beams, joists, subfloor, stairs) isn't priced: add it as lines.";
+
+  // Labour is the sum of the labour lines; materials is the rest of the subtotal.
+  const STATES = TOTALS.map((t, i) => {
+    const labour = Math.round(LINES.reduce((s, l) => s + (l[0] === 'l' && l[i + 2] ? l[i + 2][1] : 0), 0) * 100) / 100;
+    return { ...t, labour, materials: Math.round((t.subtotal - labour) * 100) / 100 };
   });
 
   // ---------- Build ----------
@@ -101,17 +105,13 @@
 
   const paramsEl = $('.vte-params');
   for (const p of PARAMS) {
-    const row = el('div', 'vte-param');
-    let note = '';
-    if (p.notStated) note = '<span class="vte-badge-amber">Not stated</span><span class="vte-edited">Set by contractor</span>';
-    else if (p.said) note = `<span class="vte-said">You said ${p.said}</span>`;
-    row.innerHTML =
+    const row = el('div', 'vte-param',
       `<span class="vte-param-label">${p.label}</span>` +
-      `<span class="vte-param-val"><span class="vte-skel"></span><b>${p.value}</b>${note}</span>`;
+      `<span class="vte-param-val"><span class="vte-skel"></span><b>${p.value}</b>${p.note ? `<span class="vte-said">${p.note}</span>` : ''}</span>`);
     paramsEl.appendChild(row);
-    p.row = row; p.target = row.querySelector('.vte-param-val'); p.valEl = row.querySelector('b');
+    p.row = row; p.target = row.querySelector('.vte-param-val');
   }
-  const wallP = PARAMS.find(p => p.edited);
+  const fillOrder = [...PARAMS].sort((a, b) => a.fill - b.fill);
 
   const addonsEl = $('.vte-addons');
   const steppers = ADDONS.map(([name, n]) => {
@@ -119,16 +119,19 @@
     addonsEl.appendChild(row);
     return { n, count: row.querySelector('b'), plus: row.querySelectorAll('i')[1] };
   });
-  $('.vte-warn').textContent = '⚠ ' + WARNING;
+  $('.vte-warn').textContent = '⚠ ' + CHECK;
 
-  const line = (host, name, qty, cls) => {
-    const row = el('div', 'vte-line ' + (cls || ''),
-      `<span class="vte-skel"></span><span class="vte-line-name">${name}</span><span class="vte-line-qty">${qty}</span>`);
+  const makeLine = (l) => {
+    const isLabour = l[0] === 'l';
+    const host = $(isLabour ? '.vte-labour-rows' : '.vte-mat-rows');
+    const cls = 'vte-line' + (isLabour ? '' : ' vte-line--sm') + (l[2] ? '' : ' vte-line--addon');
+    const row = el('div', cls,
+      `<span class="vte-skel"></span><span class="vte-line-name">${l[1]}</span><span class="vte-line-qty">${(l[2] || l[3])[0]}</span>`);
     host.appendChild(row);
-    return { row, qty: row.querySelector('.vte-line-qty') };
+    return { row, qty: row.querySelector('.vte-line-qty'), data: l, labour: isLabour };
   };
-  const labourRows = LABOUR.map(l => ({ ...line($('.vte-labour-rows'), l[0], l[1][0]), data: l }));
-  const matRows = MATS.map(m => ({ ...line($('.vte-mat-rows'), m[0], (m[1] || m[2])[0], 'vte-line--sm' + (m[1] ? '' : ' vte-line--addon')), data: m }));
+  const lines = LINES.map(makeLine);
+  const labourRows = lines.filter(r => r.labour), matRows = lines.filter(r => !r.labour);
 
   const dot = $('.vte-dot'), statusText = $('.vte-status-text'), timeEl = $('.vte-time');
   const labSub = $('.vte-labour-sub');
@@ -153,7 +156,7 @@
   const countTo = (node, from, to, ms = 700) => tween(ms, p => { node.textContent = money(from + (to - from) * ease(p)); });
   const setStatus = (cls, label) => { dot.className = 'vte-dot ' + cls; statusText.textContent = label; };
   const fmtTime = s => '0:' + String(s).padStart(2, '0');
-  const setHours = i => { labSub.textContent = `${STATES[i].hours} hr × ${money(RATE)}`; };
+  const setHours = i => { labSub.textContent = `${STATES[i].labourHours.toFixed(1)} hr × ${money(RATE)}`; };
 
   function fly(fromEl, toEl, label) {
     const c = root.getBoundingClientRect(), a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
@@ -173,33 +176,31 @@
     return anim.finished.then(() => chip.remove());
   }
 
-  // Move every line and total from state `from` to state `to`, flashing what changed.
-  async function applyState(from, to, ms = 800) {
-    for (const r of [...labourRows, ...matRows]) {
-      const a = r.data[from + 1], b = r.data[to + 1];
-      if (!a && b) { r.qty.textContent = b[0]; r.row.classList.add('vte-added', 'vte-filled'); restart(r.row, 'vte-changed'); }
-      else if (a && b && a[0] !== b[0]) { r.qty.textContent = b[0]; restart(r.row, 'vte-changed'); }
+  // Move every line and total from the draft to the add-ons state, flashing what changed.
+  async function applyAddOns(ms = 900) {
+    for (const r of lines) {
+      const a = r.data[2], b = r.data[3];
+      if (!a) { r.qty.textContent = b[0]; r.row.classList.add('vte-added', 'vte-filled'); restart(r.row, 'vte-changed'); }
+      else if (a[0] !== b[0]) { r.qty.textContent = b[0]; restart(r.row, 'vte-changed'); }
     }
-    setHours(to);
-    const A = STATES[from], B = STATES[to];
+    setHours(1);
+    const A = STATES[0], B = STATES[1];
     await Promise.all([
       countTo(labEl, A.labour, B.labour, ms), countTo(matEl, A.materials, B.materials, ms),
       countTo(subEl, A.subtotal, B.subtotal, ms), countTo(taxEl, A.tax, B.tax, ms), countTo(totalEl, A.total, B.total, ms)
     ]);
   }
 
-  const allLines = [...labourRows, ...matRows];
   function reset() {
     root.classList.remove('vte-playing', 'vte-done', 'vte-checked', 'vte-addons-in', 'vte-warn-on');
     words.forEach(w => w.classList.remove('vte-in'));
     root.querySelectorAll('.vte-k').forEach(k => k.classList.remove('vte-hl'));
     bars.forEach(b => b.classList.remove('vte-on'));
-    PARAMS.forEach(p => p.row.classList.remove('vte-filled', 'vte-still', 'vte-edit', 'vte-changed'));
-    wallP.valEl.textContent = wallP.value;
+    PARAMS.forEach(p => p.row.classList.remove('vte-filled', 'vte-still'));
     steppers.forEach(s => { s.count.textContent = '0'; });
-    allLines.forEach(r => {
+    lines.forEach(r => {
       r.row.classList.remove('vte-filled', 'vte-still', 'vte-added', 'vte-changed');
-      r.qty.textContent = (r.data[1] || r.data[2])[0];
+      r.qty.textContent = (r.data[2] || r.data[3])[0];
     });
     setHours(0);
     labEl.textContent = matEl.textContent = subEl.textContent = taxEl.textContent = totalEl.textContent = '—';
@@ -212,16 +213,15 @@
     root.querySelectorAll('.vte-k').forEach(k => k.classList.add('vte-hl'));
     bars.forEach(b => b.classList.add('vte-on'));
     PARAMS.forEach(p => p.row.classList.add('vte-filled', 'vte-still'));
-    wallP.row.classList.add('vte-edit'); wallP.valEl.textContent = wallP.edited;
     steppers.forEach(s => { s.count.textContent = String(s.n); });
-    allLines.forEach(r => { r.row.classList.add('vte-filled', 'vte-still', 'vte-added'); r.qty.textContent = r.data[3][0]; });
-    const F = STATES[2];
-    setHours(2);
+    lines.forEach(r => { r.row.classList.add('vte-filled', 'vte-still', 'vte-added'); r.qty.textContent = r.data[3][0]; });
+    const F = STATES[1];
+    setHours(1);
     labEl.textContent = money(F.labour); matEl.textContent = money(F.materials);
     subEl.textContent = money(F.subtotal); taxEl.textContent = money(F.tax); totalEl.textContent = money(F.total);
     timeEl.textContent = fmtTime(NOTE_SECONDS);
     setStatus('vte-dot--done', 'Draft ready to review');
-    root.classList.add('vte-done', 'vte-checked', 'vte-addons-in');
+    root.classList.add('vte-done', 'vte-checked', 'vte-addons-in', 'vte-warn-on');
   }
 
   // ---------- Timeline ----------
@@ -244,10 +244,10 @@
     root.classList.remove('vte-playing');
     await wait(400);
 
-    // 2. The model reads the measurements and converts them to feet; anything not said is flagged
+    // 2. The model reads the measurements: metres to feet, storeys to wall height
     setStatus('vte-dot--work', 'Reading the measurements');
-    for (const p of PARAMS) {
-      if (p.notStated) { await wait(250); p.row.classList.add('vte-filled'); await wait(700); continue; }
+    for (const p of fillOrder) {
+      if (!p.chip) { await wait(200); p.row.classList.add('vte-filled'); await wait(500); continue; }
       const span = root.querySelector(`.vte-k[data-k="${p.k}"]`);
       span.classList.add('vte-hl');
       await wait(250);
@@ -256,18 +256,24 @@
       await wait(150);
     }
     root.classList.add('vte-addons-in');
-    await wait(500);
+    await wait(300);
 
-    // 3. SiteKit's code works out labour and materials
+    // 3. The check says what isn't priced
+    root.classList.add('vte-warn-on');
+    setStatus('vte-dot--warn', 'Check: upper floor not priced');
+    await wait(1600);
+    root.classList.add('vte-checked');
+
+    // 4. SiteKit's code drafts the estimate
     setStatus('vte-dot--work', 'Working out labour & materials');
-    for (const r of labourRows) { r.row.classList.add('vte-filled'); await wait(140); }
+    for (const r of labourRows) { if (r.data[2]) { r.row.classList.add('vte-filled'); await wait(140); } }
     const S0 = STATES[0];
     const labCount = countTo(labEl, 0, S0.labour, 600);
     let sum = 0;
     for (const r of matRows) {
-      if (!r.data[1]) continue;
+      if (!r.data[2]) continue;
       r.row.classList.add('vte-filled');
-      sum += r.data[1][1];
+      sum += r.data[2][1];
       matEl.textContent = money(sum);
       await wait(90);
     }
@@ -276,7 +282,7 @@
     await Promise.all([countTo(subEl, 0, S0.subtotal, 700), countTo(taxEl, 0, S0.tax, 700), countTo(totalEl, 0, S0.total, 800)]);
     await wait(1200);
 
-    // 4. The contractor adds doors and windows; a check catches 12 ft doors in 12 ft walls
+    // 5. The contractor adds doors and windows; the estimate recalculates
     setStatus('vte-dot--work', 'Contractor adds doors & windows');
     for (const s of steppers) {
       for (let i = 1; i <= s.n; i++) {
@@ -285,20 +291,7 @@
         await wait(260);
       }
     }
-    await applyState(0, 1);
-    root.classList.add('vte-warn-on');
-    setStatus('vte-dot--warn', 'Check: doors too tall for the walls');
-    await wait(1800);
-
-    // 5. The contractor sets the wall height the note left out; everything recalculates
-    wallP.row.classList.add('vte-edit');
-    wallP.valEl.textContent = wallP.edited;
-    restart(wallP.row, 'vte-changed');
-    root.classList.remove('vte-warn-on');
-    setStatus('vte-dot--work', 'Wall height set to 20 ft');
-    await wait(500);
-    await applyState(1, 2, 900);
-    root.classList.add('vte-checked');
+    await applyAddOns();
     setStatus('vte-dot--done', 'Draft ready to review');
     root.classList.add('vte-done');
 
