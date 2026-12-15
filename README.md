@@ -10,6 +10,8 @@ writing.html      Contents · 03
 learning.html     Contents · 04
 sitekit.html      SiteKit case study (linked from Home and Projects)
 sitekit-decisions.html  SiteKit decision log: four decisions in full (linked from the case study)
+auditory-neuroscience.html  Honours thesis page with the spatial SSA explainer (linked from Research)
+explainers/       Dark explainer panels, embedded as iframes; js/explainer.js sizes them
 404.html          Not-found page
 css/site.css      All styles; colour/spacing/type tokens at the top match the Figma variables
 js/toc.js         Highlights the "On this page" list on the two SiteKit pages (the list works without it)

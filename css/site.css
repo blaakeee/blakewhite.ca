@@ -465,6 +465,10 @@ h1, h2, h3, p { margin: 0; }
   .vte-est-body { grid-template-columns: 1fr; grid-template-areas: "lab" "mats" "tot"; }
 }
 
+/* ---------- Explainer panels (iframes of explainers/*.html; js/explainer.js sizes them) ---------- */
+.explainer { display: block; width: 100%; height: 760px; border: 0; }
+@media (max-width: 767px) { .explainer { height: 1500px; } }
+
 /* Print: keep headings with their text and figures/incidents in one piece */
 @media print {
   .page::before { display: none; }

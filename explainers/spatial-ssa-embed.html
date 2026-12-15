@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spatial separation and the oddball response</title>
+<style>
+/* Explainer panel style (see the project's explainer-panel-style spec). Uses the site's Archivo. */
+@font-face{font-family:"Archivo";src:url("../fonts/archivo-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Archivo";src:url("../fonts/archivo-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Archivo";src:url("../fonts/archivo-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Archivo";src:url("../fonts/archivo-latin-800-normal.woff2") format("woff2");font-weight:800;font-display:swap}
+:root{--font:"Archivo","Helvetica Neue",Arial,sans-serif;--bg:#101820;--panel:#17232d;--line:#344652;--ink:#eef3f3;--muted:#a9b8bf;--teal:#64d6c4;--gold:#f2c66d;--pink:#ee8da2}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent}
+body{color:var(--ink);font:16px/1.5 var(--font)}
+p{color:var(--muted);margin:8px 0}
+.panel{color-scheme:dark;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:20px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.head h2{font-size:18px;margin:0}
+.controls{display:flex;gap:8px}
+button{font:inherit;color:var(--ink);background:#243541;border:1px solid #49606c;border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}button:hover{border-color:var(--teal)}button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.scene{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.condition{border:1px solid var(--line);border-radius:12px;padding:14px;position:relative;overflow:hidden}.condition.active{outline:2px solid var(--teal);outline-offset:-2px}.condition h3{font-size:15px;margin:0 0 4px}
+.tag{font-size:12px;color:var(--muted);margin-bottom:10px}
+.field{height:132px;position:relative;border-radius:8px;background:#121c24;overflow:hidden}
+.headshape{position:absolute;left:50%;top:38px;transform:translateX(-50%);width:50px;height:63px;border:2px solid #81919a;border-radius:48% 48% 42% 42%}.headshape:before,.headshape:after{content:"";position:absolute;top:22px;width:8px;height:18px;border:2px solid #81919a;border-radius:50%}.headshape:before{left:-8px}.headshape:after{right:-8px}
+.speaker{position:absolute;top:58px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;color:#17232d}.speaker.std{background:var(--gold)}.speaker.odd{background:var(--pink)}.speaker.both{background:linear-gradient(90deg,var(--gold) 50%,var(--pink) 50%)}.left{left:12%}.right{right:12%}
+.tonewave{position:absolute;top:65px;height:2px;width:24%;color:var(--gold);background:currentColor;opacity:.22;transform:scaleX(.6);transition:opacity .15s ease,transform .25s ease}.tonewave:before,.tonewave:after{content:"";position:absolute;top:-11px;width:14px;height:22px;border:2px solid currentColor;border-right:0;border-left:0;border-radius:50%}.tonewave:before{left:0}.tonewave:after{right:0}.leftwave{left:24%}.rightwave{right:24%}.tw-std{color:var(--gold)}.tw-odd{color:var(--pink)}.tonewave.pulse{opacity:.95;transform:scaleX(1)}
+.timeline{display:flex;gap:6px;margin-top:12px}.bead{height:12px;flex:1;border-radius:8px;background:#394953;position:relative}.bead.std:after,.bead.dev:after{content:"";position:absolute;inset:0;border-radius:8px;background:var(--gold);opacity:.8}.bead.dev:after{background:var(--pink)}.bead.current{outline:2px solid white;outline-offset:2px}
+.mini-label{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin-top:5px}
+.activity{margin-top:16px}.activity-title{font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+.bars{height:55px;display:flex;align-items:end;gap:4px;border-bottom:1px solid #60717b;padding:4px 0}.bar{height:0;flex:1;border-radius:3px 3px 0 0;background:var(--pink);transition:height .5s ease}.bar.std{background:var(--gold);opacity:.6}.bar.peak{outline:2px solid #fff;outline-offset:2px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:14px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--gold)}.dot.dev{background:var(--pink)}
+.explain{display:grid;margin-top:18px;color:#dce6e8}.explain span{grid-area:1/1;visibility:hidden}.explain span.on{visibility:visible}
+.progress{height:3px;background:#344652;margin-top:18px;border-radius:4px;overflow:hidden}.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s linear}
+.foot{border-top:1px solid var(--line);margin-top:18px;padding-top:6px}
+.note{font-size:13px}.note b{color:var(--ink)}
+.citation{font-size:12px}.citation a{color:var(--teal)}
+@media(max-width:680px){.panel{padding:14px}.scene{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.bar,.tonewave,.progress i{transition:none}}
+</style></head>
+<body>
+<section class="panel" id="player" aria-label="Animation: how moving the standard tone changes the oddball response">
+<div class="head"><h2 id="phase">1 · Co-located sounds</h2><div class="controls"><button id="play" type="button">Pause</button><button id="restart" type="button">Replay</button></div></div>
+<div class="scene">
+<article class="condition active" id="same"><h3>Co-located</h3><div class="tag">Standard and rare tone come from the same direction</div><div class="field"><div class="speaker left both">Both</div><div class="headshape"></div><div class="tonewave leftwave tw-std" id="w1"></div></div><div class="timeline" id="seq1"></div><div class="mini-label"><span>Repeated standard tone</span><span>Rare deviant tone</span></div><div class="activity"><div class="activity-title"><span>Response to each tone</span><span>relative activity</span></div><div class="bars" id="bars1"></div></div></article>
+<article class="condition" id="separate"><h3>Spatially separated</h3><div class="tag">The rare tone stays put; the standard moves to another direction</div><div class="field"><div class="speaker left odd">Odd</div><div class="speaker right std">Std</div><div class="headshape"></div><div class="tonewave leftwave tw-odd" id="w2odd"></div><div class="tonewave rightwave tw-std" id="w2std"></div></div><div class="timeline" id="seq2"></div><div class="mini-label"><span>Standard (moved)</span><span>Rare tone (stays put)</span></div><div class="activity"><div class="activity-title"><span>Response to each tone</span><span>relative activity</span></div><div class="bars" id="bars2"></div></div></article>
+</div>
+<div class="legend"><span><i class="dot"></i>Standard tone</span><span><i class="dot dev"></i>Deviant / oddball tone</span><span>Each bar represents one illustrative neural response</span></div>
+<p class="explain" id="explain"></p>
+<div class="progress"><i id="prog"></i></div>
+<div class="foot">
+<p class="note"><b>How to read this:</b> in the 2020 inferior-colliculus study, both tones started at the ear opposite the recorded neurons. Moving the standard to another direction changed responses to both sounds. The response to the oddball that stayed in place increased in some neurons, especially a subset with transient firing; across neurons, effects were mixed, and a stronger response is not universal. Bar heights here are qualitative, not measured data. The study used tone frequency and source location in an oddball paradigm; this is not evidence of attention being directed to a location.</p>
+<p class="citation">Based on Chot, Tran &amp; Zhang, <i>Neuroscience</i> 444:118–135 (2020), DOI <a href="https://doi.org/10.1016/j.neuroscience.2020.07.027" target="_blank" rel="noopener">10.1016/j.neuroscience.2020.07.027</a>. The 2016 JASA item with the matching earlier title is a meeting abstract.</p>
+</div>
+</section>
+<script>
+{
+const STEP=650,N=10,DEV=8,TOTAL=26;
+const H1=[18,14,12,11,10,10,10,12,58,11],H2=[19,13,12,11,10,11,10,11,83,12];
+const $=s=>document.querySelector(s);
+const seq1=$('#seq1'),seq2=$('#seq2'),bars1=$('#bars1'),bars2=$('#bars2'),w1=$('#w1'),w2odd=$('#w2odd'),w2std=$('#w2std');
+for(let i=0;i<N;i++){
+  for(const el of [seq1,seq2]){const b=document.createElement('span');b.className='bead '+(i===DEV?'dev':'std');el.appendChild(b)}
+  for(const el of [bars1,bars2]){const b=document.createElement('i');b.className='bar'+(i===DEV?'':' std');el.appendChild(b)}
+}
+const texts=[
+  ['1 · Co-located sounds','Both tones come from the same place. The standard repeats and its response adapts; the rare tone still gets a comparatively strong response, the hallmark pattern of SSA.'],
+  ['2 · Standard moved away','Now the standard comes from another direction while the rare tone stays put. In a subset of neurons, the response to the rare tone grows further.'],
+  ['3 · Compare','Same rare tone, same location. With the standard moved away, its response is larger here, as it was in a subset of neurons in the study: spatial cues and adaptation interact.']
+];
+// All three captions share one grid cell, so the panel height never jumps between phases.
+$('#explain').innerHTML=texts.map(t=>'<span></span>').join('');
+const caps=[...$('#explain').children];caps.forEach((c,k)=>c.textContent=texts[k][1]);
+function pulse(el){el.classList.add('pulse');setTimeout(()=>el.classList.remove('pulse'),320)}
+let tick=0,timer=null,paused=false;
+function render(){
+  const ph=tick<N?0:tick<2*N?1:2,i=ph===0?tick:ph===1?tick-N:-1;
+  $('#phase').textContent=texts[ph][0];
+  caps.forEach((c,k)=>c.classList.toggle('on',k===ph));
+  $('#same').classList.toggle('active',ph!==1);$('#separate').classList.toggle('active',ph!==0);
+  [...seq1.children].forEach((b,k)=>b.classList.toggle('current',ph===0&&k===i));
+  [...seq2.children].forEach((b,k)=>b.classList.toggle('current',ph===1&&k===i));
+  [...bars1.children].forEach((b,k)=>{b.style.height=(ph>0||k<=i)?H1[k]+'%':'0';b.classList.toggle('peak',ph===2&&k===DEV)});
+  [...bars2.children].forEach((b,k)=>{b.style.height=(ph===2||(ph===1&&k<=i))?H2[k]+'%':'0';b.classList.toggle('peak',ph===2&&k===DEV)});
+  if(ph===0){w1.className='tonewave leftwave '+(i===DEV?'tw-odd':'tw-std');pulse(w1)}
+  if(ph===1)pulse(i===DEV?w2odd:w2std);
+  $('#prog').style.width=((tick+1)/TOTAL*100)+'%';
+}
+function next(){render();tick=(tick+1)%TOTAL}
+function start(){clearInterval(timer);timer=setInterval(next,STEP)}
+$('#play').onclick=()=>{paused=!paused;$('#play').textContent=paused?'Play':'Pause';if(paused)clearInterval(timer);else start()};
+$('#restart').onclick=()=>{tick=0;next();if(!paused)start()};
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){tick=2*N;render();paused=true;$('#play').textContent='Play'}
+else{next();start()}
+
+// Tell the page around this iframe how tall the panel is, so it never shows a scrollbar.
+const report=()=>{if(window.parent!==window)window.parent.postMessage({type:'explainer-height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*')};
+const heightWatch=new ResizeObserver(report);heightWatch.observe(document.body);
+window.addEventListener('load',report);
+}
+</script>
+</body>
+</html>
