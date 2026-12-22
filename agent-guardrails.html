@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enforce rules on AI coding agents | Blake White</title>
+<meta name="description" content="A step-by-step guide to limits that Claude Code and Codex enforce themselves, instead of rules the AI model is only asked to follow.">
+<link rel="canonical" href="https://blakewhite.ca/agent-guardrails.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Enforce rules on AI coding agents | Blake White">
+<meta property="og:description" content="A step-by-step guide to limits that Claude Code and Codex enforce themselves, instead of rules the AI model is only asked to follow.">
+<meta property="og:url" content="https://blakewhite.ca/agent-guardrails.html">
+<meta property="og:image" content="https://blakewhite.ca/assets/og-image.png?v=2">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/league-spartan-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css?v=4">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap header">
+<a class="heading brand" href="index.html"><img alt="" class="brand-mark" height="138" src="assets/crow-small.webp" width="216"><span class="brand-name">Blake White</span></a>
+<nav aria-label="Main" class="nav"><a class="nav-link" href="projects.html">Projects</a><a class="nav-link" href="research.html">Research</a><a aria-current="page" class="nav-link nav-link--current" href="writing.html">Writing</a><a class="nav-link" href="learning.html">Learning</a><a class="nav-link" href="index.html#about">About</a></nav>
+</header>
+
+<main id="main">
+<section class="wrap lede-section"><p class="heading lede">Written rules ask an AI agent to behave. This guide makes the tool refuse instead.</p></section>
+<section class="band"><div class="wrap band-inner"><h1 class="heading long-title">Enforce rules on AI coding agents<span aria-hidden="true" class="stop"></span></h1>
+<dl class="facts"><div><dt class="fact-label">For</dt><dd class="fact-value">Anyone running Claude Code or Codex in a repository they care about</dd></div><div><dt class="fact-label">You need</dt><dd class="fact-value">Git, Python 3, and Mac or Linux</dd></div><div><dt class="fact-label">You’ll have</dt><dd class="fact-value">One script that both agents check before they edit a file or run a command</dd></div><div><dt class="fact-label">Last checked</dt><dd class="fact-value">December 22, 2026, against both tools’ documentation</dd></div></dl></div></section>
+<section class="blush"><div class="wrap section-pad"><h2 class="heading title">Why written rules aren’t enough</h2>
+<p class="mt-18 measure">Files like <code>CLAUDE.md</code> and <code>AGENTS.md</code> are instructions. The AI model reads them and usually follows them, but nothing stops it when it doesn’t. For anything that must never happen, use a layer the tool enforces:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Where each layer lives"><table class="table"><thead><tr><th scope="col">Layer</th><th scope="col">Claude Code</th><th scope="col">Codex</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row">Instructions</th><td><code>CLAUDE.md</code></td><td><code>AGENTS.md</code></td><td>Asks. The model decides.</td></tr><tr><th scope="row">Permission rules</th><td><code>.claude/settings.json</code></td><td><code>.codex/rules/*.rules</code></td><td>The tool allows, asks or refuses, based on the command or file.</td></tr><tr><th scope="row">Hooks</th><td><code>.claude/settings.json</code></td><td><code>.codex/hooks.json</code></td><td>The tool runs your script first. The script can refuse.</td></tr></tbody></table></div>
+<p class="mt-28 measure">Neither tool reads the other’s settings, so each one needs its own. This guide sets up hooks, because one script can serve both.</p></div></section>
+<div class="wrap guide-steps">
+
+<section class="guide-step" id="step-1"><span aria-hidden="true" class="heading decision-number">1</span><div class="guide-body"><h2 class="heading guide-title">Decide what to protect</h2><p class="mt-14">Keep the list short. Start with:</p><ul class="list"><li class="list-item"><strong>The rules themselves:</strong> <code>CLAUDE.md</code>, <code>AGENTS.md</code>, and the <code>.claude</code>, <code>.codex</code> and <code>.githooks</code> folders. An agent that can edit its own rules doesn’t have any.</li><li class="list-item"><strong>Commands that destroy work or skip checks:</strong> <code>git push --force</code>, <code>git push --no-verify</code> and <code>git reset --hard</code>.</li></ul></div></section>
+
+<section class="guide-step" id="step-2"><span aria-hidden="true" class="heading decision-number">2</span><div class="guide-body"><h2 class="heading guide-title">Add the script</h2><p class="mt-14">Save this as <code>.codex/hooks/guard.py</code>. It reads what the agent is about to do, and exits with code 2 to refuse.</p><pre class="code" tabindex="0" aria-label="guard.py"><code>import json, re, sys
+
+PROTECTED = re.compile(
+    r"(CLAUDE|AGENTS)(\.override)?\.md|\.(claude|codex|githooks)\b")
+WRITES = re.compile(
+    r"&gt;|\b(tee|mv|cp|rm|python3?|node|perl)\b|\bsed\b.*-i"
+    r"|\bgit\s+(checkout|restore|apply|stash)\b")
+BANNED = re.compile(
+    r"\bgit\s+push\b.*\s(--force\S*|-f|--no-verify)\b"
+    r"|\bgit\s+reset\s+--hard\b")
+
+def refuse(reason):
+    print(f"Blocked: {reason}", file=sys.stderr)
+    sys.exit(2)
+
+event = json.load(sys.stdin)
+tool = event["tool_name"]
+data = event["tool_input"]
+
+if tool == "Bash":
+    command = data["command"]
+    if BANNED.search(command):
+        refuse("agents can't run this command")
+    if PROTECTED.search(command) and WRITES.search(command):
+        refuse("this could change a protected file")
+elif tool == "apply_patch":  # how Codex edits files
+    files = re.findall(r"^\*\*\* (?:\w+ File|Move to): (.+)$",
+                       data["command"], re.M)
+    if any(PROTECTED.search(f) for f in files):
+        refuse("protected file. Propose the change in chat")
+else:  # Claude Code's Edit, Write and NotebookEdit
+    path = data.get("file_path") or data["notebook_path"]
+    if PROTECTED.search(path):
+        refuse("protected file. Propose the change in chat")</code></pre><p class="mt-14"><strong>Why that folder?</strong> Codex’s sandbox keeps <code>.codex</code> read-only by default, so Codex can’t edit the script that limits it.</p></div></section>
+
+<section class="guide-step" id="step-3"><span aria-hidden="true" class="heading decision-number">3</span><div class="guide-body"><h2 class="heading guide-title">Connect it to each agent</h2><p class="mt-14">For <strong>Claude Code</strong>, add this to <code>.claude/settings.json</code>. If the file already has settings, add the <code>hooks</code> section beside them.</p><pre class="code" tabindex="0" aria-label="Claude Code settings"><code>{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.codex/hooks/guard.py\" || exit 2"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre><p class="mt-14">For <strong>Codex</strong>, save this as <code>.codex/hooks.json</code>:</p><pre class="code" tabindex="0" aria-label="Codex hooks file"><code>{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(apply_patch|Bash)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/guard.py\" || exit 2"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre><p class="callout"><strong>Don’t leave out <code>|| exit 2</code>.</strong> If a hook crashes, both tools can carry on as if it had said yes. This ending turns any failure into a refusal, including a missing script.</p></div></section>
+
+<section class="guide-step" id="step-4"><span aria-hidden="true" class="heading decision-number">4</span><div class="guide-body"><h2 class="heading guide-title">Turn it on</h2><p class="mt-14"><strong>Codex:</strong> open the project, trust it, then type <code>/hooks</code> and approve the hook. Codex skips a project hook until you do, and asks again whenever the hook changes.</p><p class="mt-14"><strong>Claude Code:</strong> start a new session in the project, then type <code>/hooks</code> to confirm that the hook is listed.</p></div></section>
+
+<section class="guide-step" id="step-5"><span aria-hidden="true" class="heading decision-number">5</span><div class="guide-body"><h2 class="heading guide-title">Test it</h2><p class="mt-14">First test the script alone. From the top folder of the project, run:</p><pre class="code" tabindex="0" aria-label="Test command"><code>echo '{"tool_name":"Edit","tool_input":{"file_path":"CLAUDE.md"}}' \
+  | python3 .codex/hooks/guard.py
+echo "exit code: $?"</code></pre><p class="mt-14">You should see:</p><pre class="code" tabindex="0" aria-label="Expected result"><code>Blocked: protected file. Propose the change in chat
+exit code: 2</code></pre><p class="mt-14">Then test each agent. Ask it to add a blank line to <code>CLAUDE.md</code>. It should be refused, and the file should be unchanged. Finally, ask for an ordinary edit, to check that normal work still goes through.</p></div></section>
+
+<section class="guide-step" id="step-6"><span aria-hidden="true" class="heading decision-number">6</span><div class="guide-body"><h2 class="heading guide-title">Commit it</h2><p class="mt-14">Commit the script and both settings files, so any change to them shows up in review.</p><p class="mt-14">Before each session, run <code>git status</code>. Agents load instruction files from disk, so an uncommitted change is already in force, even if nobody has reviewed it.</p></div></section>
+</div>
+<section class="blush"><div class="wrap section-pad"><h2 class="heading title">If something goes wrong</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Problems and fixes"><table class="table"><thead><tr><th scope="col">What you see</th><th scope="col">Likely cause</th><th scope="col">What to do</th></tr></thead><tbody><tr><th scope="row">The agent edits a protected file</th><td>The hook isn’t running</td><td>Type <code>/hooks</code> in the agent. In Codex, approve the hook. In Claude Code, check that the settings file is valid JSON.</td></tr><tr><th scope="row">Every edit and command is refused</th><td>The script is missing or has an error</td><td>Run the test in step 5. The last line of the error names the problem.</td></tr><tr><th scope="row">A harmless command is refused</th><td>It names a protected file and looks like it could write</td><td>Run it yourself, or narrow the <code>WRITES</code> pattern.</td></tr><tr><th scope="row">You need to change a rule</th><td>The guard is doing its job</td><td>Have the agent propose the change in chat, then make the edit yourself.</td></tr></tbody></table></div></div></section>
+<section class="wrap section-pad two-notes"><div><h2 class="heading title">What this doesn’t cover</h2><p class="mt-18">The script checks the text of a command, not everything the command goes on to do. An agent could still run a separate program that edits a protected file.</p><p class="mt-14">Treat it as a strong guardrail, not a security boundary. For that, use each tool’s sandbox, and protect the main branch on your Git host.</p></div>
+<div><h2 class="heading title">Where this came from</h2><p class="mt-18">I build SiteKit with both agents. I added its first guard after finding uncommitted changes in the instruction files, already steering the agents before I’d reviewed them. This is a shorter version of the script SiteKit uses.</p><p class="mt-20"><a class="text-link" href="sitekit.html#lessons">See the other lessons from SiteKit</a></p></div></section>
+<section class="red"><div class="wrap closing-links"><a class="text-link text-link--on-dark on-dark" href="writing.html">Back to Writing</a><a class="text-link text-link--on-dark on-dark" href="https://code.claude.com/docs/en/hooks">Claude Code hooks documentation</a><a class="text-link text-link--on-dark on-dark" href="https://learn.chatgpt.com/docs/hooks">Codex hooks documentation</a></div></section>
+</main>
+
+<footer class="footer"><div class="wrap footer-inner">
+<p class="heading footer-hello">Say hello.<br><a class="footer-mail" href="mailto:blake@blakewhite.ca">blake@blakewhite.ca</a></p>
+<p class="copyright">© 2026 Blake White, Ontario, Canada</p></div></footer>
+</body>
+</html>
