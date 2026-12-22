@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A room is not a number | Blake White</title>
+<meta name="description" content="How a voice estimate that priced one room six times led to a new data model for SiteKit: job, type of work, room.">
+<link rel="canonical" href="https://blakewhite.ca/six-rooms.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A room is not a number | Blake White">
+<meta property="og:description" content="How a voice estimate that priced one room six times led to a new data model for SiteKit: job, type of work, room.">
+<meta property="og:url" content="https://blakewhite.ca/six-rooms.html">
+<meta property="og:image" content="https://blakewhite.ca/assets/og-image.png?v=2">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/league-spartan-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css?v=5">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap header">
+<a class="heading brand" href="index.html"><img alt="" class="brand-mark" height="138" src="assets/crow-small.webp" width="216"><span class="brand-name">Blake White</span></a>
+<nav aria-label="Main" class="nav"><a class="nav-link" href="projects.html">Projects</a><a class="nav-link" href="research.html">Research</a><a aria-current="page" class="nav-link nav-link--current" href="writing.html">Writing</a><a class="nav-link" href="learning.html">Learning</a><a class="nav-link" href="index.html#about">About</a></nav>
+</header>
+
+<main id="main">
+<section class="wrap lede-section"><p class="heading lede">My app treated a room as a number to multiply by. I described six rooms, and it priced one of them six times, with the wrong wall height and about half the paint. The estimate still looked finished. The fix was to decide what a room actually is.</p></section>
+<section class="band"><div class="wrap band-inner"><h1 class="heading long-title long-title--rooms">A room is not a number<span aria-hidden="true" class="stop"></span></h1></div></section>
+<section class="wrap section-pad two-up-wide"><div><h2 class="heading title">What happened</h2><p class="mt-18">I’m building SiteKit, a mobile app for small trade contractors. One of its features turns a spoken description of a job into a priced estimate. While testing it, I described a painting job with six rooms: one 25 by 15 feet, one 45 by 10, and three 20 by 25, all with 15-foot walls. I never gave a size for the sixth.</p><p class="mt-14">The app priced six copies of the first room, with 8-foot walls.</p></div><div><div class="table-scroll" tabindex="0" role="region" aria-label="What the app priced compared with what I described"><table class="table table--compare"><thead><tr><td></td><th scope="col">What it priced</th><th scope="col">The five rooms I described</th></tr></thead><tbody><tr><th scope="row">Wall height</th><td>8 ft</td><td><strong>15 ft</strong></td></tr><tr><th scope="row">Wall area</th><td>3,718 sq ft</td><td><strong>6,900 sq ft</strong></td></tr><tr><th scope="row">Wall paint, 3 coats</th><td>32 gallons</td><td><strong>60 gallons</strong></td></tr></tbody></table></div><p class="mt-28">The estimate looked finished. Nothing on it said that the sizes were wrong or that a room was missing. A contractor who sent it would have been committed to a price based on about half the paint.</p></div></section>
+<section class="blush"><div class="wrap section-pad two-up-wide"><div><h2 class="heading title">Finding the real problem</h2><p class="mt-18">It looked like the app had misheard me, but this was a data modelling problem. An estimate had one field for the number of rooms and one for the size of a room:</p><pre class="code" tabindex="0" aria-label="The old structure"><code>rooms: 6
+size:  375 sq ft</code></pre></div><div class="align-end"><p class="flush">There was nowhere to put a second size, so better listening wouldn’t have helped. Wall height had no field either, so my 15 feet was dropped and a standard 8 was used. That caused nearly all of the missing paint. The repeated room happened to average out close to the real ones, which made the mistake harder to spot. There was also no way to record “this room exists, but nobody has said how big it is.” The same problem would come up in every trade, so I didn’t want a fix that only worked for painting.</p></div></div></section>
+<section class="wrap section-pad"><h2 class="heading title">Working out the structure</h2><p class="mt-18 measure">I worked through the design with Claude, an AI assistant. Its first suggestion was to give painting a list of room sizes. That would have fixed this estimate, but rooms differ in more than size. They can have different paint, doors, windows and requests. A room needed to be a thing in its own right, holding everything that’s true of it.</p><p class="mt-14 measure">From there, the work was deciding what counts as a thing, what is only a detail of a thing, and what belongs to what.</p><div class="notes">
+<div class="note"><h3 class="heading note-title">Where do shared details go?</h3><p class="mt-12">If the whole job uses premium paint, nobody should have to say so six times. If one bathroom needs a third coat, the other rooms shouldn’t change. So shared details became defaults, and each room records only what’s different about it.</p></div>
+<div class="note"><h3 class="heading note-title">What if a job has more than one kind of work?</h3><p class="mt-12">We first put the defaults on the whole estimate. Then I pictured painting in three rooms and window repair in three rooms. “Two coats” means nothing to window repair. Each type of work needed its own layer, with its own defaults and its own rooms.</p></div>
+<div class="note"><h3 class="heading note-title">What belongs to the whole job?</h3><p class="mt-12">A contractor describes the work room by room, but buys supplies and plans hours for the entire job. The supply list, total hours and total price belong at the top.</p></div>
+<div class="note"><h3 class="heading note-title">What if two kinds of work happen in the same room?</h3><p class="mt-12">If the living room is being painted and having its windows repaired, saving it twice could leave it with two different sizes. So each room is saved once, and both types of work point to it.</p></div>
+<div class="note"><h3 class="heading note-title">How do you price a room when paint comes in whole cans?</h3><p class="mt-12">Rounding up in every room buys too much. In one six-room example, that came to $5,170.80, against $4,874.80 when the paint was added up first. But one combined total can’t tell you what a single room costs. So the app rounds once for the whole job, then gives each room its share. If one room needs 5.3 gallons and another needs 2.4, you buy 8 and split the cost of all 8 between them.</p></div>
+</div></section>
+<section class="red"><div class="wrap section-pad"><h2 class="heading title">The result</h2><div class="model">
+<p class="model-job"><strong>Job</strong><span>supply list, total hours, total price</span></p>
+<ul class="model-works">
+<li class="model-work"><p><strong>Interior painting</strong><span>2 coats, premium paint</span></p><ul><li class="model-room model-room--shared"><strong>Living room</strong><span>stored once, used twice</span></li><li class="model-room"><strong>Bedroom × 3</strong></li><li class="model-room"><strong>Bathroom</strong><span>3 coats</span></li></ul></li>
+<li class="model-work"><p><strong>Window repair</strong></p><ul><li class="model-room model-room--shared"><strong>Living room</strong><span>the same room</span></li><li class="model-room"><strong>Kitchen</strong></li></ul></li>
+<li class="model-work"><p><strong>Whole job</strong><span>travel, dumpster</span></p></li>
+</ul></div><div class="notes"><div><p class="flush">It reads like a tree, but the living room appears in it twice and is stored once. Each level adds up what’s inside it. A room that was mentioned but never described stays blank and gets flagged. It’s never filled in with a guess.</p></div><div><p class="flush">With the new structure, the five rooms I described come to the correct 6,900 square feet of wall and 60 gallons of wall paint, and the sixth is reported as having no size.</p></div></div></div></section>
+<section class="wrap section-pad"><h2 class="heading title">What I took from it</h2><div class="points points--three"><div class="point"><h3 class="heading point-title">Get the model right and the features get easier</h3><p class="mt-8">Once a room was a thing with its own details, most of the other problems had an obvious place to be solved.</p></div><div class="point"><h3 class="heading point-title">Test a design with a second example</h3><p class="mt-8">Painting alone looked fine. Adding window repair showed that a whole layer was missing.</p></div><div class="point"><h3 class="heading point-title">Missing information should look missing</h3><p class="mt-8">A blank room gets noticed. A confident wrong number gets sent to a customer.</p></div></div></section>
+<section class="blush"><div class="wrap section-pad"><h2 class="heading title">Where it stands</h2><p class="mt-18 measure">The data structure and the pricing for interior painting are built and tested. Next, the app needs to pick out separate rooms from a voice recording and show them on screen. Other trades follow after that.</p><p class="mt-24"><a class="text-link" href="sitekit.html">Read the SiteKit case study</a></p></div></section>
+<section class="red"><div class="wrap closing-links"><a class="text-link text-link--on-dark on-dark" href="writing.html">Back to Writing</a></div></section>
+</main>
+
+<footer class="footer"><div class="wrap footer-inner">
+<p class="heading footer-hello">Say hello.<br><a class="footer-mail" href="mailto:blake@blakewhite.ca">blake@blakewhite.ca</a></p>
+<p class="copyright">© 2026 Blake White, Ontario, Canada</p></div></footer>
+</body>
+</html>

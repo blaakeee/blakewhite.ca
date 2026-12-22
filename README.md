@@ -12,6 +12,7 @@ sitekit.html      SiteKit case study (linked from Home and Projects)
 sitekit-decisions.html  Five SiteKit decisions in full (linked from the case study)
 auditory-neuroscience.html  Honours thesis page (linked from Research)
 explainers/       Animation panels, embedded as iframes; js/explainer.js sizes them
+six-rooms.html    Writing sample: SiteKit data model case study (linked from Writing)
 agent-guardrails.html  Writing sample: guide to agent guardrails (linked from Writing)
 404.html          Not-found page (uses absolute paths, so it works at any address)
 css/site.css      All site styles; colours and spacing are the variables at the top
