@@ -139,7 +139,7 @@ a:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
 .flush { margin: 0; }
 .panel-figure { flex: 1 1 100%; margin: 0; }
 .dark { background: var(--ink); color: var(--white); }
-.failures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 40px 48px; margin-top: 44px; }
+.failures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px 56px; margin-top: 44px; }
 .failure { border-top: 4px solid var(--red-bright); padding-top: 18px; }
 .failure-title { font-size: 28px; line-height: 1.08; letter-spacing: -0.015em; }
 .nav-link { padding: 10px 0; text-underline-offset: 7px; text-decoration-thickness: 3px; text-decoration-color: var(--red); text-decoration-line: none; }

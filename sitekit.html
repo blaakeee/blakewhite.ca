@@ -15,7 +15,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/league-spartan-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=5">
+<link rel="stylesheet" href="css/site.css?v=6">
 <link rel="stylesheet" href="css/voice-estimate.css">
 </head>
 <body>
@@ -146,7 +146,8 @@
 </div>
 <p class="mt-72 measure">Also in the app: photos by job phase, flagged issues, notes to a colleague, supply runs and a shopping list, the crew’s view of the job scope, job mobilization and close-out, and push notifications for urgent changes.</p>
 </section>
-<section class="dark"><div class="wrap section-pad"><h2 class="heading title" id="what-broke">What broke</h2><p class="mt-18">Three failures taught me more than anything that went right.</p><div class="failures">
+<section class="dark"><div class="wrap section-pad"><h2 class="heading title" id="what-broke">What broke</h2><p class="mt-18">Four failures taught me more than anything that went right.</p><div class="failures">
+<div class="failure"><h3 class="heading failure-title">Every room was the same room</h3><p class="mt-12">I described six rooms, and the app priced one of them six times. For an estimating app, that’s a fundamental break. It couldn’t treat rooms as separate things, which meant the basic data structure for a job site was wrong.</p><p class="mt-14"><strong>The fix:</strong> a new structure of job, type of work, then room, so each room keeps its own size and details. Interior painting comes first.</p><p class="mt-14"><a class="text-link on-dark" href="six-rooms.html">Read the case study: A room is not a number</a></p></div>
 <div class="failure"><h3 class="heading failure-title">Downtime the dashboard didn’t show</h3><p class="mt-12">A background check ran once a minute and kept the serverless Postgres database awake around the clock. The plan’s compute ran out and the database locked up, which resulted in downtime. The hosting dashboard kept saying “running”.</p><p class="mt-14"><strong>The fix:</strong> an outside uptime monitor that alerts my phone, spending caps on every paid service, and no background work on a timer. It wakes when there’s something to do.</p></div>
 <div class="failure"><h3 class="heading failure-title">A setting that quietly skipped migrations</h3><p class="mt-12">A start command typed into the host’s dashboard replaced the real one and dropped the database-migration step. For weeks, new code ran against an old schema, and sign-ins failed with an error that looked like an authentication bug.</p><p class="mt-14"><strong>The fix:</strong> one Dockerfile in the repo defines how the server builds and runs, on every host. The dashboard fields stay empty.</p></div>
 <div class="failure"><h3 class="heading failure-title">Notifications that never arrived</h3><p class="mt-12">A generated Android folder hadn’t been rebuilt in months, so release builds shipped without their notification setup. Nothing errored. Pushes just never came.</p><p class="mt-14"><strong>The fix:</strong> regenerate before every release, and treat “nothing errored” as unproven, not as working.</p></div></div></div></section>
