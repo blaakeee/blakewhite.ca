@@ -139,7 +139,7 @@ a:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
 .flush { margin: 0; }
 .panel-figure { flex: 1 1 100%; margin: 0; }
 .dark { background: var(--ink); color: var(--white); }
-.failures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px 56px; margin-top: 44px; }
+.failures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 40px 48px; margin-top: 44px; }
 .failure { border-top: 4px solid var(--red-bright); padding-top: 18px; }
 .failure-title { font-size: 28px; line-height: 1.08; letter-spacing: -0.015em; }
 .nav-link { padding: 10px 0; text-underline-offset: 7px; text-decoration-thickness: 3px; text-decoration-color: var(--red); text-decoration-line: none; }
@@ -252,13 +252,39 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .table--compare { min-width: 0; }
 .table thead td { border-top: 0; }
 .table--compare td, .table--compare th { padding-right: 16px; }
-.model { margin-top: 40px; color: var(--ink); background: var(--white); padding: clamp(16px, 2.4vw, 28px); }
-.model p { margin: 0; }
-.model span { display: block; font-size: 16px; line-height: 1.4; }
-.model ul { list-style: none; margin: 0; padding: 0; }
-.model-job { font-size: 20px; }
-.model .model-works { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
-.model-work { background: var(--blush); padding: 18px; }
-.model-work ul { margin-top: 16px; display: grid; gap: 10px; }
-.model-room { background: var(--white); padding: 12px 14px; border-left: 4px solid var(--ink); }
-.model-room--shared { border-left-color: var(--red-bright); box-shadow: inset 0 0 0 2px var(--red-bright); }
+
+/* Job > type of work > room or area, as a branching tree. Used on dark backgrounds. */
+.failure--lead { margin-top: 44px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 36px 56px; }
+.tree { --stem: 2px solid var(--on-ink-muted); margin-top: 40px; line-height: 1.3; }
+.failure--lead .tree { margin-top: 6px; }
+.tree ul { list-style: none; margin: 0; padding: 0; }
+.tree small { display: block; font-size: 15px; }
+.tree-node { display: block; box-sizing: border-box; padding: 10px 14px; font-size: 17px; }
+.tree-job { width: fit-content; min-width: 220px; margin: 0 auto; background: var(--white); color: var(--ink); text-align: center; }
+.tree-type { border: var(--stem); }
+.tree-area { background: var(--blush); color: var(--ink); }
+.tree-area--shared { background: var(--red-bright); color: var(--white); font-weight: 700; }
+.tree-area--shared small { font-weight: 400; }
+.tree-label { margin: 12px 0 0 20px; font-size: 15px; color: var(--on-ink-soft); }
+.tree .tree-types { display: flex; padding-top: 22px; position: relative; }
+.tree-types::before { content: ""; position: absolute; top: 0; left: 50%; height: 22px; border-left: var(--stem); }
+.tree-branch { flex: 1 1 0; min-width: 0; position: relative; padding: 22px 8px 0; }
+.tree-branch::before { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: var(--stem); }
+.tree-branch:first-child::before { left: 50%; }
+.tree-branch:last-child::before { right: 50%; }
+.tree-branch::after { content: ""; position: absolute; top: 0; left: 50%; height: 22px; border-left: var(--stem); }
+.tree-areas > li { position: relative; padding: 8px 0 0 20px; }
+.tree-areas > li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: var(--stem); }
+.tree-areas > li:first-child::before { top: -34px; }
+.tree-areas > li:last-child::before { bottom: auto; height: 30px; }
+.tree-areas > li:first-child:last-child::before { height: 64px; }
+.tree-areas > li::after { content: ""; position: absolute; left: 0; top: 29px; width: 20px; border-top: var(--stem); }
+@media (max-width: 767px) {
+  .tree-job { margin: 0; text-align: left; }
+  .tree .tree-types { display: block; padding-top: 0; }
+  .tree-types::before { display: none; }
+  .tree-branch { padding: 18px 0 0 22px; }
+  .tree-branch::before, .tree-branch:first-child::before { left: 0; right: auto; top: 0; bottom: 0; border-top: 0; border-left: var(--stem); }
+  .tree-branch:last-child::before { right: auto; bottom: auto; height: 44px; }
+  .tree-branch::after { left: 0; top: 44px; width: 22px; height: 0; border-left: 0; border-top: var(--stem); }
+}
