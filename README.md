@@ -3,19 +3,20 @@
 Plain static site: HTML, one stylesheet, self-hosted fonts, images. No build step, no framework.
 
 ```
-index.html        Home (hero, contents, recent entries, about)
-projects.html     Contents · 01
-research.html     Contents · 02
-writing.html      Contents · 03
-learning.html     Contents · 04
+index.html        Home
+projects.html     Projects
+research.html     Research
+writing.html      Writing
+learning.html     Learning
 sitekit.html      SiteKit case study (linked from Home and Projects)
-sitekit-decisions.html  SiteKit decision log: four decisions in full (linked from the case study)
-auditory-neuroscience.html  Honours thesis page with the spatial SSA explainer (linked from Research)
-explainers/       Dark explainer panels, embedded as iframes; js/explainer.js sizes them
-404.html          Not-found page
-css/site.css      All styles; colour/spacing/type tokens at the top match the Figma variables
-js/toc.js         Highlights the "On this page" list on the two SiteKit pages (the list works without it)
-fonts/            Archivo, Lora, Marck Script (SIL Open Font License)
+sitekit-decisions.html  Five SiteKit decisions in full (linked from the case study)
+auditory-neuroscience.html  Honours thesis page (linked from Research)
+explainers/       Animation panels, embedded as iframes; js/explainer.js sizes them
+404.html          Not-found page (uses absolute paths, so it works at any address)
+css/site.css      All site styles; colours and spacing are the variables at the top
+css/voice-estimate.css  Styles for the SiteKit voice animation (imitates the app)
+js/voice-estimate.js    The SiteKit voice animation
+fonts/            League Spartan, Figtree; Archivo and Lora for the voice animation (SIL Open Font License)
 assets/           Images, favicon, social preview image, résumé PDF
 ```
 
@@ -30,9 +31,8 @@ Every push to the repo redeploys the site automatically.
 
 ## Common edits
 
-- **Text:** edit the `.html` file directly. Header and footer are repeated on every page — change all six (plus 404.html) if you change the nav or email.
+- **Text:** edit the `.html` file directly. Header and footer are repeated on every page — change every page if you change the nav or email.
 - **Résumé:** replace `assets/Blake-White-Resume.pdf`, keeping the same file name.
 - **Photo:** replace `assets/photo.jpg` (square, black-and-white, ~800×800).
-- **Logo:** replace `assets/logo.webp` when the rook version is ready.
-- **Microscope photo (Research):** there is a comment in `research.html` marking where Fig. 6 goes.
-- **Colours / spacing / type sizes:** the variables at the top of `css/site.css`. Desktop values first, phone values in the `max-width: 767px` block.
+- **Logo:** `assets/crow.webp` (home page) and `assets/crow-small.webp` (header on every other page).
+- **Colours / spacing:** the variables at the top of `css/site.css`.

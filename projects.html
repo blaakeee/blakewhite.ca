@@ -10,81 +10,48 @@
 <meta property="og:title" content="Projects | Blake White">
 <meta property="og:description" content="Software, tools and experiments by Blake White, including SiteKit, a voice-first job app for tradespeople.">
 <meta property="og:url" content="https://blakewhite.ca/projects.html">
-<meta property="og:image" content="https://blakewhite.ca/assets/og-image.png">
-<meta name="theme-color" content="#F7F6F2">
+<meta property="og:image" content="https://blakewhite.ca/assets/og-image.png?v=2">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/archivo-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/lora-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css">
+<link rel="preload" href="fonts/league-spartan-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="page">
-<header class="site-header">
-  <div class="wrap">
-    <a class="wordmark" href="index.html" aria-label="Blake White — home">Blake White</a>
-    <nav class="nav" aria-label="Main">
-      <a href="projects.html" aria-current="page">Projects</a>
-      <a href="research.html">Research</a>
-      <a href="writing.html">Writing</a>
-      <a href="learning.html">Learning</a>
-      <a href="index.html#about">About</a>
-      <a class="nav-contact" href="mailto:blake@blakewhite.ca">Write to me →</a>
-    </nav>
-  </div>
+
+<header class="wrap header">
+<a class="heading brand" href="index.html"><img alt="" class="brand-mark" height="138" src="assets/crow-small.webp" width="216"><span class="brand-name">Blake White</span></a>
+<nav aria-label="Main" class="nav"><a aria-current="page" class="nav-link nav-link--current" href="projects.html">Projects</a><a class="nav-link" href="research.html">Research</a><a class="nav-link" href="writing.html">Writing</a><a class="nav-link" href="learning.html">Learning</a><a class="nav-link" href="index.html#about">About</a></nav>
 </header>
+
 <main id="main">
-<section class="section page-intro">
-  <div class="wrap">
-    <div class="intro">
-      <p class="label label--red">Contents · 01</p>
-      <h1 class="display">Projects</h1>
-      <div class="accent-rule" aria-hidden="true"></div>
-      <p class="lede">Software, tools and experiments. Most of them started as a friction I couldn’t stop noticing.</p>
-    </div>
-    <img class="section-icon" src="assets/icon-projects.webp" width="400" height="366" alt="">
-  </div>
-</section>
-<section class="section">
-  <div class="wrap">
-    <div class="entries-grid">
-  <article class="entry" id="sitekit">
-    <p class="label label--muted">Entry 014 · Projects · Nov 2026</p>
-    <div class="entry-title-row"><h2 class="title">SiteKit</h2></div>
-    <p>A voice-first, offline-first Android app for tradespeople. Talk to it from the top of a ladder: it adds job codes to the estimate, logs the photos, and tells the boss the job is running long, and why. The blueprint reader exists because it was the one feature a working contractor asked for.</p>
-    <a class="textlink" href="sitekit.html">Read the case study →</a>
-  </article>
-  <article class="entry">
-    <p class="label label--muted">Entry 013 · Builds · 2026</p>
-    <div class="entry-title-row"><h2 class="title">Niagara Parkinson’s website</h2></div>
-    <p>A lightweight static site for Niagara’s Parkinson’s community, built without WordPress and deployed straight from GitHub. My favourite source of real, human feedback.</p>
-    <a class="textlink" href="https://parkinsonsniagara.ca" target="_blank" rel="noopener">parkinsonsniagara.ca →</a>
-  </article>
-  <article class="entry">
-    <p class="label label--muted">Entry 015 · Projects · Nov 2026</p>
-    <div class="entry-title-row"><h2 class="title">Recipe → shopping list</h2></div>
-    <p>A small app built for my mom: add recipes, pick the week’s meals, and get a shopping list grouped by store section. Version two is a voice-and-timer cooking assistant.</p>
-  </article>
-  <article class="entry" id="project-workflow">
-    <p class="label label--muted">Entry 016 · Projects · Nov 2026</p>
-    <div class="entry-title-row"><h2 class="title">project-workflow</h2></div>
-    <p>A Claude Code plugin that sets up a new repo the way SiteKit ended up: one verify gate, merge only on green, guardrails both Claude Code and Codex have to obey, decisions recorded as they’re made, and monitoring from day one. Every rule in it exists because its absence cost something.</p>
-    <a class="textlink" href="https://github.com/blaakeee/project-workflow" target="_blank" rel="noopener">View on GitHub →</a>
-  </article>
-    </div>
-  </div>
-</section>
+<section class="wrap lede-section"><p class="heading lede">Software, tools and experiments. Most of them started as a friction I couldn’t stop noticing.</p></section>
+<section class="band"><div class="wrap band-inner">
+<h1 class="heading page-title page-title--projects">Projects<span aria-hidden="true" class="stop"></span></h1></div></section>
+<section class="red red--clip"><div class="wrap sitekit-card">
+<div class="sitekit-card-text"><h2 class="heading title" id="sitekit">SiteKit</h2><p class="mt-10">Pre-launch Android app, 2024 to now</p><p class="mt-24">A voice-first, offline-first Android app for tradespeople. Talk to it from the top of a ladder: it adds job codes to the estimate, logs the photos, and tells the boss the job is running long, and why. The blueprint reader exists because it was the one feature a working contractor asked for.</p>
+<p class="mt-28"><a class="button button--white" href="sitekit.html">Read the case study</a></p></div>
+<div aria-hidden="true" class="sitekit-card-screens">
+<img alt="" class="card-screen" height="1448" loading="lazy" src="assets/shot-review.webp" width="800"><img alt="" class="card-screen card-screen--low" height="1491" loading="lazy" src="assets/shot-estimate-total.webp" width="800"></div>
+</div></section>
+<section class="wrap entries">
+<article class="entry">
+<div class="entry-head"><h2 class="heading entry-title">Niagara Parkinson’s website</h2><p class="entry-meta">Live website, 2026</p></div>
+<div class="entry-body"><p class="mt-4">A lightweight static site for Niagara’s Parkinson’s community, built without WordPress and deployed straight from GitHub. My favourite source of real, human feedback.</p><p class="mt-20"><a class="text-link" href="https://parkinsonsniagara.ca">parkinsonsniagara.ca</a></p></div>
+</article>
+<article class="entry">
+<div class="entry-head"><h2 class="heading entry-title">Recipe to shopping list</h2><p class="entry-meta">Personal project, 2026</p></div>
+<div class="entry-body"><p class="mt-4">A small app built for my mom: add recipes, pick the week’s meals, and get a shopping list grouped by store section. Version two is a voice-and-timer cooking assistant.</p></div>
+</article>
+<article class="entry">
+<div class="entry-head"><h2 class="heading entry-title" id="project-workflow">project-workflow</h2><p class="entry-meta">Open-source Claude Code plugin, 2026</p></div>
+<div class="entry-body"><p class="mt-4">A Claude Code plugin that sets up a new repo the way SiteKit ended up: one verify gate, merge only on green, guardrails both Claude Code and Codex have to obey, decisions recorded as they’re made, and monitoring from day one. Every rule in it exists because its absence cost something.</p><p class="mt-20"><a class="text-link" href="https://github.com/blaakeee/project-workflow">View on GitHub</a></p></div>
+</article></section>
 </main>
-<footer class="site-footer">
-  <div class="wrap">
-    <a class="footer-logo" href="index.html"><img src="assets/logo-small.webp" width="480" height="365" alt="Blake White, home" loading="lazy"></a>
-    <div class="sign-off">
-      <p class="lede">End of entries.</p>
-      <p>Say hello: <a href="mailto:blake@blakewhite.ca">blake@blakewhite.ca</a></p>
-    </div>
-    <p class="label label--muted">© 2026 Blake White · Ontario, Canada</p>
-  </div>
-</footer>
-</div>
+
+<footer class="footer"><div class="wrap footer-inner">
+<p class="heading footer-hello">Say hello.<br><a class="footer-mail" href="mailto:blake@blakewhite.ca">blake@blakewhite.ca</a></p>
+<p class="copyright">© 2026 Blake White, Ontario, Canada</p></div></footer>
 </body>
 </html>

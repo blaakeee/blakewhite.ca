@@ -10,261 +10,161 @@
 <meta property="og:title" content="SiteKit case study | Blake White">
 <meta property="og:description" content="How Blake White designed and built SiteKit, a voice-first, offline-first job app for trade contractors: the problem, the decisions, what broke and what it taught him.">
 <meta property="og:url" content="https://blakewhite.ca/sitekit.html">
-<meta property="og:image" content="https://blakewhite.ca/assets/og-image.png">
-<meta name="theme-color" content="#F7F6F2">
+<meta property="og:image" content="https://blakewhite.ca/assets/og-image.png?v=2">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/archivo-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/lora-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css">
+<link rel="preload" href="fonts/league-spartan-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css?v=2">
+<link rel="stylesheet" href="css/voice-estimate.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="page">
-<header class="site-header">
-  <div class="wrap">
-    <a class="wordmark" href="index.html" aria-label="Blake White — home">Blake White</a>
-    <nav class="nav" aria-label="Main">
-      <a href="projects.html" aria-current="page">Projects</a>
-      <a href="research.html">Research</a>
-      <a href="writing.html">Writing</a>
-      <a href="learning.html">Learning</a>
-      <a href="index.html#about">About</a>
-      <a class="nav-contact" href="mailto:blake@blakewhite.ca">Write to me →</a>
-    </nav>
-  </div>
+
+<header class="wrap header">
+<a class="heading brand" href="index.html"><img alt="" class="brand-mark" height="138" src="assets/crow-small.webp" width="216"><span class="brand-name">Blake White</span></a>
+<nav aria-label="Main" class="nav"><a class="nav-link-home" href="projects.html">Projects</a><a class="nav-link-home" href="research.html">Research</a><a class="nav-link-home" href="writing.html">Writing</a><a class="nav-link-home" href="learning.html">Learning</a><a class="nav-link-home" href="index.html#about">About</a></nav>
 </header>
+
 <main id="main">
-<section class="section case-hero">
-  <div class="wrap">
-    <div class="intro">
-      <p class="label label--red">Projects · Case study</p>
-      <h1 class="display">SiteKit</h1>
-      <div class="accent-rule" aria-hidden="true"></div>
-      <p class="lede">A job app for trade contractors that you can use from the top of a ladder, and what building it taught me about AI, data and owning what breaks.</p>
-    </div>
-    <div class="phone-figs">
-      <figure class="figure"><img class="phone-shot" src="assets/shot-estimate-lines.webp" width="800" height="1055" alt="SiteKit new estimate screen: Voice note and Photo buttons, Measure from drawings, a job description field, and priced lines for prep, primer and priming labour"><figcaption class="caption">Fig. 7 · The top of a three-room painting estimate: talk, photograph or measure from drawings, then check the lines.</figcaption></figure>
-      <figure class="figure"><img class="phone-shot" src="assets/shot-estimate-total.webp" width="800" height="1491" alt="The rest of the same estimate: wall and ceiling paint, labour, trim and sundries, with a subtotal of $7686.65, HST of $999.26 and a total of $8685.91"><figcaption class="caption">Fig. 8 · The rest of the same estimate, priced line by line with standard 8 ft walls, HST and the total.</figcaption></figure>
-    </div>
-    <div class="ui-note">
-      <p><strong>How the screens are designed.</strong> The visual style is close to stock components. The design work is in hierarchy and order, decided by where the app gets used.</p>
-      <ul>
-        <li><strong>Big targets, high contrast.</strong> Every daily action is a full-width card or a large button you can hit in gloves, with text that reads at arm’s length.</li>
-        <li><strong>Talk before you type.</strong> On a new estimate, Voice note and Photo are the two biggest controls and sit above the text field. Typing is the fallback.</li>
-        <li><strong>Drafts look like drafts.</strong> A new estimate is labelled “Draft · not yet a job” until it’s sent. It’s decision 01 made visible: nothing becomes a business fact until a person approves it.</li>
-        <li><strong>Numbers are easy to check.</strong> Prices and totals use a monospaced font so figures line up, and the total is the largest number on the screen.</li>
-      </ul>
-    </div>
-  </div>
-</section>
-<section class="section article article--toc">
-  <div class="wrap">
-    <dl class="facts">
-      <div><dt class="label">Role</dt><dd>Solo: product, design and architecture, built with AI coding agents</dd></div>
-      <div><dt class="label">Timeline</dt><dd>2024 – present</dd></div>
-      <div><dt class="label">Status</dt><dd>Pre-launch Android release build</dd></div>
-      <div><dt class="label">Stack</dt><dd>React Native (Expo) · Node/Express · Postgres · Whisper + GPT-4o-mini</dd></div>
-    </dl>
-    <article class="article-body">
-      <div class="article-heading" id="problem"><span class="label label--red">§ 1</span><h2 class="title">The problem</h2></div>
-      <p>Small trade contractors (painters, carpenters, siding, fencing, concrete) mostly quote from memory. Hours go on paper timesheets or into a group chat, the estimate lives in a spreadsheet, and nobody lines the two up afterwards. When a job loses money, the business rarely finds out why.</p>
-      <p>SiteKit starts from one idea: <em>time is the input to profitability.</em> If a crew’s real hours are captured cleanly against the estimate, every finished job makes the next quote a little more accurate. A competitor can copy features. They can’t copy years of a company’s own job history.</p>
-
-      <div class="article-heading" id="discovery"><span class="label label--red">§ 2</span><h2 class="title">Discovery</h2></div>
-      <p>Before building screens, I worked a season on job sites alongside contractors. Most of the business ran on habits nobody had written down: who calls the supplier, when the boss hears a job is running long, how “about two days” turns into a price. I turned those habits into requirements and data models first.</p>
-      <p>The most useful signal was a small one. When I walked a working contractor through an early version, the one thing he asked for was a way to measure from a drawing. So the blueprint reader moved from “someday” into version one: photograph a plan, mark it up, and get measurements to check before they become estimate lines.</p>
-
-      <div class="article-heading" id="constraints"><span class="label label--red">§ 3</span><h2 class="title">Constraints that shaped everything</h2></div>
-      <ul>
-        <li><strong>Hands are busy.</strong> On a ladder, in gloves, nobody types. Voice comes first: talk, and the app turns it into job notes or estimate lines.</li>
-        <li><strong>Signal isn’t guaranteed.</strong> Basements and rural sites drop out. Anything recorded in the field (clock-ins, photos, notes, voice) saves on the phone and syncs when the signal comes back.</li>
-        <li><strong>Small shops have no time for setup.</strong> An owner picks their trade and starts from sensible defaults. Workflows only some businesses need, like holdbacks or progress billing, are switches, not extra screens for everyone.</li>
-        <li><strong>Crews have to trust it.</strong> Location is checked once per clock-in, measured against the job site, and only flagged to managers when it’s far off. SiteKit checks where the work is, not where the worker is.</li>
-      </ul>
-
-      <div class="article-heading" id="how-it-was-built"><span class="label label--red">§ 4</span><h2 class="title">How it was built, and the decisions that matter</h2></div>
-      <p>I built SiteKit by directing AI coding agents, Claude Code and Codex. My job was the product and the architecture: deciding what the system must never do, writing that down, and setting up the checks that hold the agents to it. Nearly fifty product and architecture decisions and twenty-one engineering rules are recorded, each with its reasoning. Five carry the most weight:</p>
-      <div class="decision">
-        <div class="entry-title-row"><span class="label num">01</span><h3 class="h3">AI drafts; people decide</h3></div>
-        <p>A voice note parsed by AI is a draft until a supervisor approves it. AI output never becomes a business fact on its own, which is also why an owner can trust the numbers.</p>
-      </div>
-      <div class="decision">
-        <div class="entry-title-row"><span class="label num">02</span><h3 class="h3">The model reads; code does the math</h3></div>
-        <p>The language model only pulls out the details (“two coats, about forty square metres, the north wall”). Plain, testable code turns those into estimate lines and prices. When a quote is wrong, I can see exactly which step was wrong.</p>
-      </div>
-      <div class="decision">
-        <div class="entry-title-row"><span class="label num">03</span><h3 class="h3">Records are never overwritten</h3></div>
-        <p>A clock-in at 8:03 stays 8:03. A correction is added beside it, with who approved it and why. Margins and totals are recalculated from those facts, so any job’s history can be rebuilt later.</p>
-      </div>
-      <div class="decision">
-        <div class="entry-title-row"><span class="label num">04</span><h3 class="h3">Every outside service sits behind one door</h3></div>
-        <p>Email, push notifications, maps and AI each go through a single module. For email, switching providers is already a setting; for the rest, it’s one file, not a rewrite.</p>
-      </div>
-      <div class="decision">
-        <div class="entry-title-row"><span class="label num">05</span><h3 class="h3">Field work saves without signal</h3></div>
-        <p>A clock-in, an estimate or a photo saves to the phone first and sends when signal returns, marked “Not sent” until it does. A resend can’t create a duplicate, and the time on the phone is the time recorded. Planning and setup need signal, and say so.</p>
-      </div>
-
-      <a class="textlink" href="sitekit-decisions.html">Read the five decisions in full →</a>
-
-      <div class="article-heading" id="what-shipped"><span class="label label--red">§ 5</span><h2 class="title">What shipped</h2></div>
-      <p>SiteKit is pre-launch: an Android release build, a manager web panel and the server behind them, about fifty thousand lines of TypeScript. Four features do most of the work.</p>
-      <div class="feature">
-        <h3 class="h3">Voice-to-estimate</h3>
-        <p>A contractor describes the job out loud and adds photos. The server transcribes the recording, sorts it into a type of work and pulls out the measurements (“two coats, about forty square metres”), and the contractor checks those few numbers. Code turns them into priced lines from the company’s own rates, on the phone. The same measurements produce the materials list, too: give it a pole barn’s dimensions and it works out the posts, trusses, girts, steel panel and every run of trim, with labour hours for each stage. The contractor reviews the lines and sends an itemized estimate to the customer by email, and the job opens. Revising a sent quote keeps the original.</p>
-        <div class="phone-figs">
-          <figure class="figure"><img class="phone-shot" src="assets/shot-review.webp" width="800" height="1448" loading="lazy" alt="SiteKit review screen for interior painting: 3 rooms, 375 square feet each, 3 coats, with paint grade marked Not stated and a notice to check it"><figcaption class="caption">What SiteKit took from a voice note. Paint grade wasn’t mentioned, so it’s flagged to check before anything is priced.</figcaption></figure>
-        </div>
-        <figure class="figure vte-fig">
-          <div class="vte-frame">
-            <div class="vte" role="img" aria-label="Animation: a 9-second voice note describes a pole barn, 22 by 15 metres, two storeys with a sloped roof. SiteKit converts the length and width to 72.18 by 49.21 feet, turns two storeys into 20-foot walls, and warns that the upper floor is not priced. It drafts an estimate of $131,805.56. The contractor then adds 2 overhead doors, 2 walk doors and 3 windows; their lines and install labour appear, the wall steel and base trim come down for the openings, and the draft becomes $140,915.59 with HST, waiting to be reviewed and sent.">
-              <div class="vte-card vte-voice">
-                <div class="vte-player">
-                  <div class="vte-play">
-                    <svg class="vte-i-play" viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg>
-                    <svg class="vte-i-pause" viewBox="0 0 14 14"><path d="M2.5 1.5h3.2v11H2.5zM8.3 1.5h3.2v11H8.3z"/></svg>
-                  </div>
-                  <div class="vte-wave"></div>
-                  <span class="vte-time">0:00</span>
-                </div>
-                <div class="vte-status"><span class="vte-dot"></span><span class="vte-kicker vte-status-text">Voice note</span></div>
-                <p class="vte-text"></p>
-              </div>
-              <div class="vte-card vte-specs-card">
-                <div class="vte-specs-head"><span class="vte-kicker">Confirm measurements</span><span class="vte-checked-mark">✓ Checked</span></div>
-                <p class="vte-specs-note">Read from the note and converted to feet. Anything not said is flagged.</p>
-                <div class="vte-params"></div>
-                <div class="vte-addons-wrap">
-                  <div class="vte-group vte-kicker">Add-ons <span class="vte-tag">Set by the contractor</span></div>
-                  <div class="vte-addons"></div>
-                </div>
-                <div class="vte-warn" role="presentation"></div>
-              </div>
-              <div class="vte-card vte-est">
-                <div class="vte-est-head">
-                  <div><div class="vte-kicker">Estimate #1043</div><div class="vte-est-title">Pole barn · 22 × 15 m</div></div>
-                  <span class="vte-badge">Draft · not yet a job</span>
-                </div>
-                <div class="vte-est-body">
-                  <div class="vte-lab-col">
-                    <div class="vte-group vte-kicker">Labour</div>
-                    <div class="vte-labour-rows"></div>
-                  </div>
-                  <div class="vte-mat-col">
-                    <div class="vte-group vte-kicker">Materials <span class="vte-tag">Auto-added</span></div>
-                    <div class="vte-mat-rows"></div>
-                  </div>
-                  <div class="vte-tot-col">
-                    <div class="vte-totals">
-                      <div class="vte-tot"><span>Labour<small class="vte-labour-sub"></small></span><span class="vte-lab">—</span></div>
-                      <div class="vte-tot"><span>Materials</span><span class="vte-mat">—</span></div>
-                      <div class="vte-tot"><span>Subtotal</span><span class="vte-sub">—</span></div>
-                      <div class="vte-tot"><span>HST 13%</span><span class="vte-tax">—</span></div>
-                      <div class="vte-tot vte-grand"><span>Total</span><span class="vte-total">—</span></div>
-                    </div>
-                    <div class="vte-foot"><span class="vte-ready">✓ Voice note + add-ons</span><span class="vte-send">Review &amp; send</span></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <figcaption class="caption">Fig. 9 · One voice note plus the contractor’s add-ons, priced by SiteKit’s own code at its default rates in an earlier December 2026 build. It’s a sample, not a real customer’s quote; the current version picks heavier posts for walls this tall and waits for a supplier’s price on the trusses. The model reads the measurements; code converts metres to feet and turns “two stories” into 20 ft walls, and a check says what isn’t priced yet. The contractor adds doors and windows and the estimate recalculates. Nothing is sent until a person reviews it.</figcaption>
-        </figure>
-      </div>
-      <div class="feature">
-        <h3 class="h3">Blueprint reader</h3>
-        <p>It started with a concrete contractor who quotes foundations from ordinary house plans. The estimator uploads a PDF or photographs a paper plan, sets the scale and marks the footings, walls, slabs and piers. Code measures what was marked and works out the concrete in cubic metres, one line per element, straight onto the estimate. The crew then sees the marked-up drawings on the job, without prices, and they stay on the phone for use without signal. Having the AI read dimensions off the drawing is built but switched off until it’s been scored on a range of real plans, and the PDF and photo paths are waiting on testing on a phone.</p>
-      </div>
-      <div class="feature">
-        <h3 class="h3">Time tracking</h3>
-        <p>Crews clock in and out per job, with or without signal, and the time on the phone when they tapped is the time recorded. Location is captured, and a clock-in far from the site is quietly flagged for a manager to review rather than refused, because a worker who can’t clock in stops using the app. Switching jobs closes the previous clock. A supervisor can clock out a crew member whose phone died. Workers ask for corrections, a manager approves or declines them, and the original times are kept. Clocked hours feed each job’s labour cost. Payroll periods and sign-off aren’t built yet.</p>
-        <div class="phone-figs">
-          <figure class="figure"><img class="phone-shot" src="assets/shot-job-setup.webp" width="800" height="1505" loading="lazy" alt="SiteKit job setup screen: crew members picked from a list, four assigned, and a checklist with supervisor, date, time and crew all ticked"><figcaption class="caption">Before the job: pick the crew, and the checklist shows what’s still missing.</figcaption></figure>
-          <figure class="figure"><img class="phone-shot" src="assets/shot-job-crew.webp" width="800" height="1376" loading="lazy" alt="SiteKit job screen: clocked in, four crew members listed, and large buttons for Voice note, Photo, Time and parts, and Flag issue"><figcaption class="caption">On the day: who’s on the job, and four big buttons for recording what happens.</figcaption></figure>
-        </div>
-      </div>
-      <div class="feature">
-        <h3 class="h3">Manager panel</h3>
-        <p>The desk-side half, on the web, for owners and managers, using the same server and the same permission rules as the app. It covers employees, roles and pay rates; teams and the schedule crews see on their phones; approving time corrections; the trade catalog voice estimates are priced from; billing details and invoices, emailed or printed; and labour cost per job, priced at each person’s pay rate.</p>
-        <p>The schedule is the most carefully designed screen in the panel:</p>
-        <ul>
-          <li><strong>Changes are drafts until saved.</strong> Edits show on the grid as a preview, outlined in dashes, with a plain list of what changed and what it breaks. Crews don’t see anything until a manager saves. It’s the same rule as the app: nothing becomes a fact until a person approves it.</li>
-          <li><strong>Problems first.</strong> Double bookings and short crews are listed at the top in plain words, with links to each job.</li>
-          <li><strong>Words, then colour.</strong> Every cell states its status. Colour backs it up, and the legend explains each one.</li>
-        </ul>
-        <figure class="figure wide-shot">
-          <a href="assets/shot-schedule.webp" target="_blank" rel="noopener"><img class="screen-shot" src="assets/shot-schedule.webp" width="2352" height="1370" alt="SiteKit manager panel schedule for the week of December 7: an unsaved change adding a supervisor to a job, the double booking it would create listed above the grid, and a week grid of two jobs with cells marked Staffed or Double booked" loading="lazy"></a>
-          <figcaption class="caption">Fig. 10 · Scheduling a crew: one unsaved change, previewed on the grid, with the conflict it would create listed before anyone saves.</figcaption>
-        </figure>
-      </div>
-      <p>Also in the app: photos by job phase, flagged issues, notes to a colleague, supply runs and a shopping list, the crew’s view of the job scope, job mobilization and close-out, and push notifications for urgent changes.</p>
-
-
-      <div class="article-heading" id="what-broke"><span class="label label--red">§ 6</span><h2 class="title">What broke</h2></div>
-      <p>Three failures taught me more than anything that went right.</p>
-      <div class="incident">
-        <p><strong>A week of downtime nobody saw.</strong> A background check ran once a minute and kept the serverless Postgres database awake around the clock. The plan’s compute ran out, the database locked up, and the API was down for over a week. I didn’t notice for four days, because the hosting dashboard kept saying “running”.</p>
-        <p class="fix"><strong>Fix:</strong> an outside uptime monitor that alerts my phone, spending caps on every paid service, and no background work on a timer. It wakes when there’s something to do.</p>
-      </div>
-      <div class="incident">
-        <p><strong>A setting that quietly skipped migrations.</strong> A start command typed into the host’s dashboard replaced the real one and dropped the database-migration step. For weeks, new code ran against an old schema, and sign-ins failed with an error that looked like an authentication bug.</p>
-        <p class="fix"><strong>Fix:</strong> one Dockerfile in the repo defines how the server builds and runs, on every host. The dashboard fields stay empty.</p>
-      </div>
-      <div class="incident">
-        <p><strong>Notifications that never arrived.</strong> A generated Android folder hadn’t been rebuilt in months, so release builds shipped without their notification setup. Nothing errored. Pushes just never came.</p>
-        <p class="fix"><strong>Fix:</strong> regenerate before every release, and treat “nothing errored” as unproven, not as working.</p>
-      </div>
-
-      <div class="article-heading" id="lessons"><span class="label label--red">§ 7</span><h2 class="title">Lessons I’d bring to any team</h2></div>
-      <ul>
-        <li><strong>“Running” is not “working”.</strong> Watch what users actually hit, from outside the server.</li>
-        <li><strong>Know exactly which build is running where.</strong> Everything deployed reports its version, and checking that is step one of debugging.</li>
-        <li><strong>Status documents rot; decision documents don’t.</strong> Decisions go in a log with their reasoning. Open work goes in the issue tracker.</li>
-        <li><strong>AI agents treat instructions as requests.</strong> Anything that must never happen, like editing the rules, skipping checks or force-pushing, is blocked by hooks the tools enforce, and I test those guardrails like code. That’s the same problem every team adopting AI runs into.</li>
-      </ul>
-      <p>I packaged these lessons into <strong>project-workflow</strong>, an open-source Claude Code plugin that sets a new repo up the way SiteKit ended up: one verify gate, merge only on green, and guardrails both Claude Code and Codex have to obey.</p>
-      <a class="textlink" href="https://github.com/blaakeee/project-workflow" target="_blank" rel="noopener">See project-workflow on GitHub →</a>
-
-      <div class="article-heading" id="whats-next"><span class="label label--red">§ 8</span><h2 class="title">What’s next</h2></div>
-      <ul>
-        <li><strong>Real crews on real jobs.</strong> Put SiteKit on site with a few local crews, then measure the one thing it was built for: whether quotes get more accurate as the hours come in.</li>
-        <li><strong>Quotes that learn.</strong> With enough history, SiteKit suggests hours for a new quote from the company’s own past jobs. The person quoting still makes the call.</li>
-        <li><strong>Hands-free commands.</strong> Today a worker taps to record. Next is a wake phrase or a Bluetooth headset button: <em>“SiteKit, message Bill: this job has completely rotten soffits and I’m here alone. I need someone to come help. Contact the customer: this job will run over time and budget unless we fix it.”</em> Once the command is “message Bill”, everything after it is the message. SiteKit delivers it and doesn’t act on what’s inside, so contacting the customer stays Bill’s call. I’m still working out how to do this without draining a phone’s battery.</li>
-      </ul>
-
-      <div class="article-end">
-        <a class="btn" href="mailto:blake@blakewhite.ca">Write to me →</a>
-        <a class="btn btn--secondary" href="projects.html">Back to Projects →</a>
-      </div>
-    </article>
-    <nav class="toc" aria-label="On this page">
-      <p class="toc-label">On this page</p>
-      <ol>
-        <li><a href="#problem"><span class="toc-num">1</span>The problem</a></li>
-        <li><a href="#discovery"><span class="toc-num">2</span>Discovery</a></li>
-        <li><a href="#constraints"><span class="toc-num">3</span>Constraints</a></li>
-        <li><a href="#how-it-was-built"><span class="toc-num">4</span>How it was built</a></li>
-        <li><a href="#what-shipped"><span class="toc-num">5</span>What shipped</a></li>
-        <li><a href="#what-broke"><span class="toc-num">6</span>What broke</a></li>
-        <li><a href="#lessons"><span class="toc-num">7</span>Lessons</a></li>
-        <li><a href="#whats-next"><span class="toc-num">8</span>What’s next</a></li>
-      </ol>
-    </nav>
-  </div>
-</section>
-</main>
-<footer class="site-footer">
-  <div class="wrap">
-    <a class="footer-logo" href="index.html"><img src="assets/logo-small.webp" width="480" height="365" alt="Blake White, home" loading="lazy"></a>
-    <div class="sign-off">
-      <p class="lede">End of entries.</p>
-      <p>Say hello: <a href="mailto:blake@blakewhite.ca">blake@blakewhite.ca</a></p>
-    </div>
-    <p class="label label--muted">© 2026 Blake White · Ontario, Canada</p>
-  </div>
-</footer>
+<section class="wrap case-hero">
+<div class="case-lede">
+<p class="heading lede lede--case">A job app for trade contractors that you can use from the top of a ladder, and what building it taught me about AI, data and owning what breaks.</p>
 </div>
-<script src="js/toc.js" defer></script>
+<div aria-hidden="true" class="case-screens">
+<img alt="" class="case-screen" height="1376" src="assets/shot-job-crew.webp" width="800">
+<img alt="" class="case-screen case-screen--low" height="1055" src="assets/shot-estimate-lines.webp" width="800">
+</div>
+</section>
+<section class="band">
+<div class="wrap band-inner">
+<h1 class="heading page-title page-title--sitekit"><span>SiteKit</span><span aria-hidden="true" class="stop-flex"></span></h1>
+<dl class="facts"><div><dt class="fact-label">Role</dt><dd class="fact-value">Solo: product, design and architecture, built with AI coding agents</dd></div><div><dt class="fact-label">Timeline</dt><dd class="fact-value">2024 – present</dd></div><div><dt class="fact-label">Status</dt><dd class="fact-value">Pre-launch Android release build</dd></div><div><dt class="fact-label">Stack</dt><dd class="fact-value">React Native (Expo) · Node/Express · Postgres · Whisper + GPT-4o-mini</dd></div></dl>
+</div>
+</section>
+<section class="wrap two-up">
+<div><h2 class="heading title" id="problem">The problem</h2><p class="mt-18">Small trade contractors (painters, carpenters, siding, fencing, concrete) mostly quote from memory. Hours go on paper timesheets or into a group chat, the estimate lives in a spreadsheet, and nobody lines the two up afterwards. When a job loses money, the business rarely finds out why.</p><p class="mt-18">SiteKit starts from one idea: <em>time is the input to profitability.</em> If a crew’s real hours are captured cleanly against the estimate, every finished job makes the next quote a little more accurate. A competitor can copy features. They can’t copy years of a company’s own job history.</p></div>
+<div><h2 class="heading title" id="discovery">Discovery</h2><p class="mt-18">Before building screens, I worked a season on job sites alongside contractors. Most of the business ran on habits nobody had written down: who calls the supplier, when the boss hears a job is running long, how “about two days” turns into a price. I turned those habits into requirements and data models first.</p><p class="mt-18">The most useful signal was a small one. When I walked a working contractor through an early version, the one thing he asked for was a way to measure from a drawing. So the blueprint reader moved from “someday” into version one: photograph a plan, mark it up, and get measurements to check before they become estimate lines.</p></div>
+</section>
+<section class="blush"><div class="wrap section-pad"><h2 class="heading title" id="constraints">Constraints that shaped everything</h2><div class="points">
+<div class="point"><h3 class="heading point-title">Hands are busy</h3><p class="mt-8">On a ladder, in gloves, nobody types. Voice comes first: talk, and the app turns it into job notes or estimate lines.</p></div>
+<div class="point"><h3 class="heading point-title">Signal isn’t guaranteed</h3><p class="mt-8">Basements and rural sites drop out. Anything recorded in the field (clock-ins, photos, notes, voice) saves on the phone and syncs when the signal comes back.</p></div>
+<div class="point"><h3 class="heading point-title">Small shops have no time for setup</h3><p class="mt-8">An owner picks their trade and starts from sensible defaults. Workflows only some businesses need, like holdbacks or progress billing, are switches, not extra screens for everyone.</p></div>
+<div class="point"><h3 class="heading point-title">Crews have to trust it</h3><p class="mt-8">Location is checked once per clock-in, measured against the job site, and only flagged to managers when it’s far off. SiteKit checks where the work is, not where the worker is.</p></div>
+</div></div></section>
+<section class="wrap section-pad"><h2 class="heading title">How the screens are designed</h2><p class="mt-18 measure">The visual style is close to stock components. The design work is in hierarchy and order, decided by where the app gets used.</p><div class="points">
+<div class="point"><h3 class="heading point-title">Big targets, high contrast</h3><p class="mt-8">Every daily action is a full-width card or a large button you can hit in gloves, with text that reads at arm’s length.</p></div>
+<div class="point"><h3 class="heading point-title">Talk before you type</h3><p class="mt-8">On a new estimate, Voice note and Photo are the two biggest controls and sit above the text field. Typing is the fallback.</p></div>
+<div class="point"><h3 class="heading point-title">Drafts look like drafts</h3><p class="mt-8">A new estimate is labelled “Draft · not yet a job” until it’s sent. It’s decision 1 made visible: nothing becomes a business fact until a person approves it.</p></div>
+<div class="point"><h3 class="heading point-title">Numbers are easy to check</h3><p class="mt-8">Prices and totals use a monospaced font so figures line up, and the total is the largest number on the screen.</p></div>
+</div></section>
+<section class="red"><div class="wrap section-pad"><h2 class="heading title" id="how-it-was-built">How it was built, and the decisions that matter</h2><p class="mt-22-gap measure">I built SiteKit by directing AI coding agents, Claude Code and Codex. My job was the product and the architecture: deciding what the system must never do, writing that down, and setting up the checks that hold the agents to it. Nearly fifty product and architecture decisions and twenty-one engineering rules are recorded, each with its reasoning. Five carry the most weight:</p>
+<div class="rule-row"><span class="heading rule-number">1</span><div class="rule-body"><h3 class="heading rule-title">AI drafts; people decide</h3><p class="rule-text">A voice note parsed by AI is a draft until a supervisor approves it. AI output never becomes a business fact on its own, which is also why an owner can trust the numbers.</p></div></div>
+<div class="rule-row"><span class="heading rule-number">2</span><div class="rule-body"><h3 class="heading rule-title">The model reads; code does the math</h3><p class="rule-text">The language model only pulls out the details (“two coats, about forty square metres, the north wall”). Plain, testable code turns those into estimate lines and prices. When a quote is wrong, I can see exactly which step was wrong.</p></div></div>
+<div class="rule-row"><span class="heading rule-number">3</span><div class="rule-body"><h3 class="heading rule-title">Records are never overwritten</h3><p class="rule-text">A clock-in at 8:03 stays 8:03. A correction is added beside it, with who approved it and why. Margins and totals are recalculated from those facts, so any job’s history can be rebuilt later.</p></div></div>
+<div class="rule-row"><span class="heading rule-number">4</span><div class="rule-body"><h3 class="heading rule-title">Every outside service sits behind one door</h3><p class="rule-text">Email, push notifications, maps and AI each go through a single module. For email, switching providers is already a setting; for the rest, it’s one file, not a rewrite.</p></div></div>
+<div class="rule-row"><span class="heading rule-number">5</span><div class="rule-body"><h3 class="heading rule-title">Field work saves without signal</h3><p class="rule-text">A clock-in, an estimate or a photo saves to the phone first and sends when signal returns, marked “Not sent” until it does. A resend can’t create a duplicate, and the time on the phone is the time recorded. Planning and setup need signal, and say so.</p></div></div>
+<p class="mt-28"><a class="text-link text-link--on-dark on-dark" href="sitekit-decisions.html">Read the five decisions in full</a></p></div></section>
+<section class="wrap section-pad"><h2 class="heading title" id="what-shipped">What shipped</h2><p class="mt-18 measure">SiteKit is pre-launch: an Android release build, a manager web panel and the server behind them, about fifty thousand lines of TypeScript. Four features do most of the work.</p>
+<div class="feature">
+<div class="feature-text"><h3 class="heading feature-heading">Voice-to-estimate</h3><p class="mt-18">A contractor describes the job out loud and adds photos. The server transcribes the recording, sorts it into a type of work and pulls out the measurements (“two coats, about forty square metres”), and the contractor checks those few numbers. Code turns them into priced lines from the company’s own rates, on the phone. The same measurements produce the materials list, too: give it a pole barn’s dimensions and it works out the posts, trusses, girts, steel panel and every run of trim, with labour hours for each stage. The contractor reviews the lines and sends an itemized estimate to the customer by email, and the job opens. Revising a sent quote keeps the original.</p></div>
+<div class="screens">
+<figure class="figure"><img alt="SiteKit review screen: three rooms, 375 square feet each, three coats, paint grade marked not stated" class="screen" height="1448" loading="lazy" src="assets/shot-review.webp" width="800"><figcaption class="caption">What SiteKit took from a voice note. Paint grade wasn’t mentioned, so it’s flagged to check before anything is priced.</figcaption></figure>
+<figure class="figure-low"><img alt="Draft estimate for the same rooms, itemized, with a total of $8685.91" class="screen" height="1491" loading="lazy" src="assets/shot-estimate-total.webp" width="800"><figcaption class="caption">The draft for those three rooms, priced line by line with standard 8 ft walls.</figcaption></figure>
+</div>
+</div>
+<div class="feature feature--centred">
+<figure class="animation"><div class="vte-frame">
+<div aria-label="Animation: a 9-second voice note describes a pole barn, 22 by 15 metres, two storeys with a sloped roof. SiteKit converts the length and width to 72.18 by 49.21 feet, turns two storeys into 20-foot walls, and warns that the upper floor is not priced. It drafts an estimate of $131,805.56. The contractor then adds 2 overhead doors, 2 walk doors and 3 windows; their lines and install labour appear, the wall steel and base trim come down for the openings, and the draft becomes $140,915.59 with HST, waiting to be reviewed and sent." class="vte" role="img">
+<div class="vte-card vte-voice">
+<div class="vte-player">
+<div class="vte-play">
+<svg class="vte-i-play" viewbox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"></path></svg>
+<svg class="vte-i-pause" viewbox="0 0 14 14"><path d="M2.5 1.5h3.2v11H2.5zM8.3 1.5h3.2v11H8.3z"></path></svg>
+</div>
+<div class="vte-wave"></div>
+<span class="vte-time">0:00</span>
+</div>
+<div class="vte-status"><span class="vte-dot"></span><span class="vte-kicker vte-status-text">Voice note</span></div>
+<p class="vte-text"></p>
+</div>
+<div class="vte-card vte-specs-card">
+<div class="vte-specs-head"><span class="vte-kicker">Confirm measurements</span><span class="vte-checked-mark">✓ Checked</span></div>
+<p class="vte-specs-note">Read from the note and converted to feet. Anything not said is flagged.</p>
+<div class="vte-params"></div>
+<div class="vte-addons-wrap">
+<div class="vte-group vte-kicker">Add-ons <span class="vte-tag">Set by the contractor</span></div>
+<div class="vte-addons"></div>
+</div>
+<div class="vte-warn" role="presentation"></div>
+</div>
+<div class="vte-card vte-est">
+<div class="vte-est-head">
+<div><div class="vte-kicker">Estimate #1043</div><div class="vte-est-title">Pole barn · 22 × 15 m</div></div>
+<span class="vte-badge">Draft · not yet a job</span>
+</div>
+<div class="vte-est-body">
+<div class="vte-lab-col">
+<div class="vte-group vte-kicker">Labour</div>
+<div class="vte-labour-rows"></div>
+</div>
+<div class="vte-mat-col">
+<div class="vte-group vte-kicker">Materials <span class="vte-tag">Auto-added</span></div>
+<div class="vte-mat-rows"></div>
+</div>
+<div class="vte-tot-col">
+<div class="vte-totals">
+<div class="vte-tot"><span>Labour<small class="vte-labour-sub"></small></span><span class="vte-lab">—</span></div>
+<div class="vte-tot"><span>Materials</span><span class="vte-mat">—</span></div>
+<div class="vte-tot"><span>Subtotal</span><span class="vte-sub">—</span></div>
+<div class="vte-tot"><span>HST 13%</span><span class="vte-tax">—</span></div>
+<div class="vte-tot vte-grand"><span>Total</span><span class="vte-total">—</span></div>
+</div>
+<div class="vte-foot"><span class="vte-ready">✓ Voice note + add-ons</span><span class="vte-send">Review &amp; send</span></div>
+</div>
+</div>
+</div>
+</div>
+</div></figure>
+<div class="animation-note"><p class="animation-caption">One voice note plus the contractor’s add-ons, priced by SiteKit’s own code at its default rates in an earlier December 2026 build. It’s a sample, not a real customer’s quote; the current version picks heavier posts for walls this tall and waits for a supplier’s price on the trusses. The model reads the measurements; code converts metres to feet and turns “two stories” into 20 ft walls, and a check says what isn’t priced yet. The contractor adds doors and windows and the estimate recalculates. Nothing is sent until a person reviews it.</p></div>
+</div>
+<div class="feature">
+<div class="feature-title"><h3 class="heading feature-heading">Blueprint reader</h3></div>
+<div class="feature-wide-text"><p class="flush">It started with a concrete contractor who quotes foundations from ordinary house plans. The estimator uploads a PDF or photographs a paper plan, sets the scale and marks the footings, walls, slabs and piers. Code measures what was marked and works out the concrete in cubic metres, one line per element, straight onto the estimate. The crew then sees the marked-up drawings on the job, without prices, and they stay on the phone for use without signal. Having the AI read dimensions off the drawing is built but switched off until it’s been scored on a range of real plans, and the PDF and photo paths are waiting on testing on a phone.</p></div>
+</div>
+<div class="feature">
+<div class="screens">
+<figure class="figure"><img alt="SiteKit job setup: crew picked from a list and a checklist with everything ticked" class="screen" height="1505" loading="lazy" src="assets/shot-job-setup.webp" width="800"><figcaption class="caption">Before the job: pick the crew, and the checklist shows what’s still missing.</figcaption></figure>
+<figure class="figure-low"><img alt="SiteKit job screen: clocked in, four crew members, four large capture buttons" class="screen" height="1376" loading="lazy" src="assets/shot-job-crew.webp" width="800"><figcaption class="caption">On the day: who’s on the job, and four big buttons for recording what happens.</figcaption></figure>
+</div>
+<div class="feature-text"><h3 class="heading feature-heading">Time tracking</h3><p class="mt-18">Crews clock in and out per job, with or without signal, and the time on the phone when they tapped is the time recorded. Location is captured, and a clock-in far from the site is quietly flagged for a manager to review rather than refused, because a worker who can’t clock in stops using the app. Switching jobs closes the previous clock. A supervisor can clock out a crew member whose phone died. Workers ask for corrections, a manager approves or declines them, and the original times are kept. Clocked hours feed each job’s labour cost. Payroll periods and sign-off aren’t built yet.</p></div>
+</div>
+<div class="feature">
+<div class="feature-text"><h3 class="heading feature-heading">Manager panel</h3><p class="mt-18">The desk-side half, on the web, for owners and managers, using the same server and the same permission rules as the app. It covers employees, roles and pay rates; teams and the schedule crews see on their phones; approving time corrections; the trade catalog voice estimates are priced from; billing details and invoices, emailed or printed; and labour cost per job, priced at each person’s pay rate.</p><p class="mt-18">The schedule is the most carefully designed screen in the panel:</p><ul class="list list--tight"><li class="list-item list-item--loose"><strong>Changes are drafts until saved.</strong> Edits show on the grid as a preview, outlined in dashes, with a plain list of what changed and what it breaks. Crews don’t see anything until a manager saves. It’s the same rule as the app: nothing becomes a fact until a person approves it.</li><li class="list-item list-item--loose"><strong>Problems first.</strong> Double bookings and short crews are listed at the top in plain words, with links to each job.</li><li class="list-item list-item--loose"><strong>Words, then colour.</strong> Every cell states its status. Colour backs it up, and the legend explains each one.</li></ul></div>
+<figure class="panel-figure"><a href="assets/shot-schedule.webp" rel="noopener" target="_blank"><img alt="SiteKit manager panel schedule for the week of December 7: an unsaved change adding a supervisor to a job, the double booking it would create listed above the grid, and a week grid of two jobs with cells marked Staffed or Double booked" class="panel-shot" height="1370" loading="lazy" src="assets/shot-schedule.webp" width="2352"></a><figcaption class="caption">Scheduling a crew: one unsaved change, previewed on the grid, with the conflict it would create listed before anyone saves.</figcaption></figure>
+</div>
+<p class="mt-72 measure">Also in the app: photos by job phase, flagged issues, notes to a colleague, supply runs and a shopping list, the crew’s view of the job scope, job mobilization and close-out, and push notifications for urgent changes.</p>
+</section>
+<section class="dark"><div class="wrap section-pad"><h2 class="heading title" id="what-broke">What broke</h2><p class="mt-18">Three failures taught me more than anything that went right.</p><div class="failures">
+<div class="failure"><h3 class="heading failure-title">A week of downtime nobody saw</h3><p class="mt-12">A background check ran once a minute and kept the serverless Postgres database awake around the clock. The plan’s compute ran out, the database locked up, and the API was down for over a week. I didn’t notice for four days, because the hosting dashboard kept saying “running”.</p><p class="mt-14"><strong>The fix:</strong> an outside uptime monitor that alerts my phone, spending caps on every paid service, and no background work on a timer. It wakes when there’s something to do.</p></div>
+<div class="failure"><h3 class="heading failure-title">A setting that quietly skipped migrations</h3><p class="mt-12">A start command typed into the host’s dashboard replaced the real one and dropped the database-migration step. For weeks, new code ran against an old schema, and sign-ins failed with an error that looked like an authentication bug.</p><p class="mt-14"><strong>The fix:</strong> one Dockerfile in the repo defines how the server builds and runs, on every host. The dashboard fields stay empty.</p></div>
+<div class="failure"><h3 class="heading failure-title">Notifications that never arrived</h3><p class="mt-12">A generated Android folder hadn’t been rebuilt in months, so release builds shipped without their notification setup. Nothing errored. Pushes just never came.</p><p class="mt-14"><strong>The fix:</strong> regenerate before every release, and treat “nothing errored” as unproven, not as working.</p></div></div></div></section>
+<section class="wrap section-pad"><h2 class="heading title" id="lessons">Lessons I’d bring to any team</h2><div class="points">
+<div class="point"><h3 class="heading point-title">“Running” is not “working”</h3><p class="mt-8">Watch what users actually hit, from outside the server.</p></div>
+<div class="point"><h3 class="heading point-title">Know exactly which build is running where</h3><p class="mt-8">Everything deployed reports its version, and checking that is step one of debugging.</p></div>
+<div class="point"><h3 class="heading point-title">Status documents rot; decision documents don’t</h3><p class="mt-8">Decisions go in a log with their reasoning. Open work goes in the issue tracker.</p></div>
+<div class="point"><h3 class="heading point-title">AI agents treat instructions as requests</h3><p class="mt-8">Anything that must never happen, like editing the rules, skipping checks or force-pushing, is blocked by hooks the tools enforce, and I test those guardrails like code. That’s the same problem every team adopting AI runs into.</p></div>
+</div><p class="mt-48 measure">I packaged these lessons into <strong>project-workflow</strong>, an open-source Claude Code plugin that sets a new repo up the way SiteKit ended up: one verify gate, merge only on green, and guardrails both Claude Code and Codex have to obey.</p><p class="mt-18"><a class="text-link" href="https://github.com/blaakeee/project-workflow">See project-workflow on GitHub</a></p></section>
+<section class="blush"><div class="wrap section-pad"><h2 class="heading title" id="whats-next">What’s next</h2><div class="points points--three">
+<div class="point"><h3 class="heading point-title">Real crews on real jobs</h3><p class="mt-8">Put SiteKit on site with a few local crews, then measure the one thing it was built for: whether quotes get more accurate as the hours come in.</p></div>
+<div class="point"><h3 class="heading point-title">Quotes that learn</h3><p class="mt-8">With enough history, SiteKit suggests hours for a new quote from the company’s own past jobs. The person quoting still makes the call.</p></div>
+<div class="point"><h3 class="heading point-title">Hands-free commands</h3><p class="mt-8">Today a worker taps to record. Next is a wake phrase or a Bluetooth headset button: <em>“SiteKit, message Bill: this job has completely rotten soffits and I’m here alone. I need someone to come help. Contact the customer: this job will run over time and budget unless we fix it.”</em> Once the command is “message Bill”, everything after it is the message. SiteKit delivers it and doesn’t act on what’s inside, so contacting the customer stays Bill’s call. I’m still working out how to do this without draining a phone’s battery.</p></div>
+</div></div></section>
+</main>
+
+<footer class="footer"><div class="wrap footer-inner">
+<p class="heading footer-hello">Say hello.<br><a class="footer-mail" href="mailto:blake@blakewhite.ca">blake@blakewhite.ca</a></p>
+<p class="copyright">© 2026 Blake White, Ontario, Canada</p></div></footer>
 <script src="js/voice-estimate.js" defer></script>
 </body>
 </html>
