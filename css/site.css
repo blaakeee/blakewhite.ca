@@ -237,7 +237,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 @media (max-width: 767px) { .guide-step { display: block; } .guide-title { margin-top: 6px; } .code { font-size: 15px; } }
 .callout { margin: 24px 0 0; padding: 18px 22px; background: var(--blush); border-left: 4px solid var(--red); }
 .table-scroll { margin-top: 36px; overflow-x: auto; }
-.table { width: 100%; min-width: 640px; border-collapse: collapse; text-align: left; font-size: 17px; line-height: 1.45; }
+.table { width: 100%; min-width: 820px; border-collapse: collapse; text-align: left; font-size: 17px; line-height: 1.45; }
 .table th, .table td { padding: 14px 24px 14px 0; border-top: 1px solid var(--ink); vertical-align: top; }
 .table thead th { border-top: 0; }
 .table tbody tr:first-child > * { border-top-width: 4px; }
