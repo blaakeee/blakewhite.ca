@@ -137,7 +137,7 @@ a:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
 .feature-title { flex: 1 1 280px; max-width: 420px; }
 .feature-wide-text { flex: 1 1 460px; max-width: 660px; }
 .flush { margin: 0; }
-.panel-figure { flex: 1 1 440px; max-width: 580px; margin: 0; }
+.panel-figure { flex: 1 1 100%; margin: 0; }
 .dark { background: var(--ink); color: var(--white); }
 .failures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 40px 48px; margin-top: 44px; }
 .failure { border-top: 4px solid var(--red-bright); padding-top: 18px; }
